@@ -1,15 +1,17 @@
 {
-  "name": "meomeokdding",
+  "name": "mumudding",
   "private": true,
   "packageManager": "pnpm@11.5.2",
   "scripts": {
-    "dev:client": "pnpm --filter @meomeokdding/client dev",
-    "dev:admin": "pnpm --filter @meomeokdding/admin dev",
-    "dev:backend": "pnpm --filter @meomeokdding/backend dev",
-    "build": "pnpm --filter './frontend/apps/*' build && pnpm --filter @meomeokdding/backend build",
-    "lint": "pnpm --filter './frontend/apps/*' lint && pnpm --filter @meomeokdding/backend lint"
+    "dev": "turbo dev",
+    "dev:client": "turbo dev --filter=@mumudding/client",
+    "dev:admin": "turbo dev --filter=@mumudding/admin",
+    "dev:server": "turbo dev --filter=@mumudding/server",
+    "build": "turbo build",
+    "lint": "turbo lint"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0"
+    "@types/react": "^19.3.0",
+    "turbo": "^2.7.0"
   }
 }

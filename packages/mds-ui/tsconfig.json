@@ -1,0 +1,4 @@
+{
+  "extends": "@mumudding/typescript-config/react.json",
+  "include": ["src"]
+}
