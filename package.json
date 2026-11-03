@@ -1,0 +1,15 @@
+{
+  "name": "meomeokdding",
+  "private": true,
+  "packageManager": "pnpm@11.5.2",
+  "scripts": {
+    "dev:client": "pnpm --filter @meomeokdding/client dev",
+    "dev:admin": "pnpm --filter @meomeokdding/admin dev",
+    "dev:backend": "pnpm --filter @meomeokdding/backend dev",
+    "build": "pnpm --filter './frontend/apps/*' build && pnpm --filter @meomeokdding/backend build",
+    "lint": "pnpm --filter './frontend/apps/*' lint && pnpm --filter @meomeokdding/backend lint"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0"
+  }
+}
