@@ -172,21 +172,11 @@ Issue 목록의 인용 형식은 템플릿의 예시를 따른다. 스크린샷 
 
 ## Step 5. 요청에 맞게 적용
 
-초안 요청이면 작성 결과와 붙일 라벨 목록만 출력한다. GitHub에 반영할 때는 아래 조건에 따라 실행한다.
+초안 요청이면 작성 결과만 출력한다. GitHub에 반영할 때는 아래 조건에 따라 실행한다.
 
-### 라벨 설정
+### 라벨
 
-PR에는 최소 2개의 라벨을 붙인다.
-
-- **Type 라벨 (정확히 1개):** `init`, `refactor`, `feat`, `fix`, `chore` 중 1개. PR 제목 Type과 일치시키며, Issue 제목 prefix → 브랜치명 → diff 목적 순서로 결정한다.
-- **Scope 라벨 (1개 이상):** `server`, `client`, `packages`, `admin` 중 실제 변경이 있는 범위. 변경 위치가 2곳 이상이면 해당하는 라벨을 모두 붙인다.
-
-PR 생성 시에는 `--label` 옵션으로 함께 지정하고, 기존 PR 수정 시에는 `gh pr edit --add-label`로 적용한다.
-
-```sh
-gh pr create ... --label "feat,client"
-gh pr edit "$PR_NUMBER" --add-label "feat,client"
-```
+라벨은 `.github/workflows/labeler.yml` 워크플로우가 PR 생성 시 한 번만 자동으로 붙인다. Type과 Scope 규칙은 `.github/scripts/labeler.js`에서 함께 관리한다. Type은 GitHub에 연결된 Issue 제목 → PR 제목 → 브랜치명 순서로 결정하며, 기존 Type 라벨은 유지한다. Summary의 Issue 번호는 라벨러가 별도로 파싱하지 않으므로 GitHub의 정식 연결이 없으면 PR 제목으로 판단한다. Scope는 변경 경로로 결정하며, 기존 Type이 있어도 필요한 Scope 라벨은 추가한다. 이후 제목·본문·커밋·base를 변경해도 라벨은 자동 갱신되지 않는다. `gh pr create`·`gh pr edit`에서 라벨을 지정·추가·제거하지 않는다.
 
 ### 기존 PR 업데이트 조건
 
