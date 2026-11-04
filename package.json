@@ -1,0 +1,19 @@
+{
+  "name": "mumudding",
+  "private": true,
+  "packageManager": "pnpm@11.5.2",
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:client": "turbo dev --filter=@mumudding/client",
+    "dev:admin": "turbo dev --filter=@mumudding/admin",
+    "dev:server": "turbo dev --filter=@mumudding/server",
+    "build": "turbo build",
+    "lint": "turbo lint"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "lefthook": "^2.2.2",
+    "prettier": "^3.9.10",
+    "turbo": "^2.7.0"
+  }
+}

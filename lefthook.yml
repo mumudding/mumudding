@@ -1,0 +1,58 @@
+glob_matcher: doublestar
+
+pre-commit:
+  jobs:
+    # eslint --fix(import 정렬 등)가 바꾼 결과를 prettier가 마지막에 정리하도록 eslint를 먼저 실행한다
+    - name: eslint client
+      root: apps/client/
+      glob: "**/*.{js,mjs,cjs,ts,jsx,tsx}"
+      run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+
+    - name: eslint admin
+      root: apps/admin/
+      glob: "**/*.{js,mjs,cjs,ts,jsx,tsx}"
+      run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+
+    - name: eslint server
+      root: apps/server/
+      glob: "**/*.{js,mjs,cjs,ts}"
+      run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+
+    - name: eslint mds-ui
+      root: packages/mds-ui/
+      glob: "**/*.{js,mjs,cjs,ts,jsx,tsx}"
+      run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+
+    - name: eslint mds-token
+      root: packages/mds-token/
+      glob: "**/*.{js,mjs,cjs,ts}"
+      run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+
+    - name: prettier
+      glob: "**/*.{js,mjs,cjs,ts,jsx,tsx,json,md,css,yml,yaml,html}"
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    # 스테이징된 파일이 속한 패키지와 그 패키지를 사용하는 패키지까지 타입 검사한다
+    # tsconfig나 공통 TypeScript 설정만 바뀌어도 실행한다
+    - name: typecheck
+      glob:
+        - "**/*.{ts,tsx}"
+        - "**/tsconfig*.json"
+        - "packages/typescript-config/**"
+      run: pnpm turbo typecheck $(printf '%s\n' {staged_files} | grep -Eo '^(apps|packages)/[^/]+' | sort -u | sed 's|.*|--filter=...{./&}|')
+
+    # 공통 ESLint 설정이 바뀌면 바뀐 규칙으로 소비 패키지 전체를 다시 검사한다
+    - name: eslint config consumers
+      glob: "packages/eslint-config/**"
+      run: pnpm turbo lint --filter="...{./packages/eslint-config}"
+
+commit-msg:
+  jobs:
+    - name: validate commit message
+      run: 'head -1 {1} | grep -Eq "^((init|feat|fix|chore|refactor|docs)(\(.+\))?: .+|Merge |Revert )" || { echo "커밋 메시지 형식: <type>(<scope>): <내용>  type = init|feat|fix|chore|refactor|docs"; exit 1; }'
