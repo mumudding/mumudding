@@ -1,12 +1,6 @@
-import { createServer } from "node:http";
+import { app } from "./app.js";
+import { env } from "./config/env.js";
 
-const port = Number(process.env.PORT ?? 3000);
-
-const server = createServer((_request, response) => {
-  response.writeHead(200, { "content-type": "application/json" });
-  response.end(JSON.stringify({ status: "ok" }));
-});
-
-server.listen(port, () => {
-  console.log(`Backend listening on http://localhost:${port}`);
+app.listen(env.PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${env.PORT}`);
 });
