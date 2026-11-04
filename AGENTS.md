@@ -10,20 +10,20 @@
 
 먼저 공통 작업 절차를 읽고 대상 영역의 문서를 선택한다. 하위 파일 자동 로딩 여부에 의존하지 않으며, 폴더 밖 공통 규칙도 명시적으로 읽는다. 프론트나 공통 패키지 변경에는 서버 전용 규칙을 적용하지 않는다.
 
-| 언제 읽는가 | 문서 |
-| --- | --- |
-| 모든 작업의 시작·권한 판단·변경 보존 | [공통 작업 절차](rules/workflow.md) |
-| 새 앱/패키지 배치·공통화·공개 API·의존 방향 결정 | [패키지 경계](packages/AGENTS.md) |
-| package.json·catalog·lockfile·새 의존성 변경 | [의존성 관리](rules/dependencies.md) |
-| TypeScript·ESLint 설정 선택·상속·override 변경 | [공통 설정](rules/configuration.md) |
-| 검증 범위 선택·명령 실행·Turbo·빌드/캐시 변경 | [검증 절차](rules/verification.md) |
-| 학생용 앱 변경 | [client](apps/client/AGENTS.md) |
-| 관리자 앱 변경 | [admin](apps/admin/AGENTS.md) |
-| React 구조·렌더링·상태·훅 설계 | [프론트 공통](rules/frontend.md) |
-| 프론트 API 요청·서버 상태 변경 | [프론트 API](rules/frontend-api.md) |
-| 앱/UI 컴포넌트·Props·접근성 변경 | [컴포넌트 기준](packages/mds-ui/AGENTS.md) |
-| 앱/UI 스타일·디자인 토큰 변경 | [토큰·스타일 기준](packages/mds-token/AGENTS.md) |
-| 서버 변경 | [서버](apps/server/AGENTS.md); 이 문서에서 HTTP·DB 상세 문서로 연결 |
+| 언제 읽는가                                      | 문서                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------- |
+| 모든 작업의 시작·권한 판단·변경 보존             | [공통 작업 절차](rules/workflow.md)                                 |
+| 새 앱/패키지 배치·공통화·공개 API·의존 방향 결정 | [패키지 경계](packages/AGENTS.md)                                   |
+| package.json·catalog·lockfile·새 의존성 변경     | [의존성 관리](rules/dependencies.md)                                |
+| TypeScript·ESLint 설정 선택·상속·override 변경   | [공통 설정](rules/configuration.md)                                 |
+| 검증 범위 선택·명령 실행·Turbo·빌드/캐시 변경    | [검증 절차](rules/verification.md)                                  |
+| 학생용 앱 변경                                   | [client](apps/client/AGENTS.md)                                     |
+| 관리자 앱 변경                                   | [admin](apps/admin/AGENTS.md)                                       |
+| React 구조·렌더링·상태·훅 설계                   | [프론트 공통](rules/frontend.md)                                    |
+| 프론트 API 요청·서버 상태 변경                   | [프론트 API](rules/frontend-api.md)                                 |
+| 앱/UI 컴포넌트·Props·접근성 변경                 | [컴포넌트 기준](packages/mds-ui/AGENTS.md)                          |
+| 앱/UI 스타일·디자인 토큰 변경                    | [토큰·스타일 기준](packages/mds-token/AGENTS.md)                    |
+| 서버 변경                                        | [서버](apps/server/AGENTS.md); 이 문서에서 HTTP·DB 상세 문서로 연결 |
 
 ## 도구별 진입점
 

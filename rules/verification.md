@@ -21,27 +21,27 @@
 
 아래는 현재 존재하는 script/실행 도구다. 먼저 package.json을 재확인하고 관련 항목만 선택한다.
 
-| 변경 범위 | 검증 범위 |
-| --- | --- |
-| client 또는 admin 내부 | 해당 앱 lint/build. 타입만 검사하려면 아래 app/node 직접 검사를 각각 실행 |
-| server 내부 | 서버 소스는 lint/typecheck, ESM import·실행 설정 변경에는 build도 수행 |
-| UI 공개 API/구현 | UI lint/타입 검사, client/admin build |
-| token | 현재 lint/tsconfig/script가 없다는 공백 보고. 소스 검토와 선언된 소비자 client build만으로 token 전체 타입 검사가 됐다고 주장하지 않음 |
-| ESLint react만 | client/admin/UI lint. base 또는 관련 의존성이 바뀌면 server도 포함 |
-| TS react만 | client/admin 앱 타입 검사와 UI 타입 검사. node면 server와 두 Vite config, base면 모든 소비자 |
-| catalog/lockfile/공통 graph | 변경된 항목의 직접·전이 소비자를 찾고 해당 task 실행. 의존성 변경 작업의 승인 범위에서 frozen lockfile 검사와 peer 검사도 수행 |
-| 문서만 | 경로·명령·근거·diff 확인. 전체 build나 설치를 강제하지 않음 |
+| 변경 범위                   | 검증 범위                                                                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| client 또는 admin 내부      | 해당 앱 lint/build. 타입만 검사하려면 아래 app/node 직접 검사를 각각 실행                                                              |
+| server 내부                 | 서버 소스는 lint/typecheck, ESM import·실행 설정 변경에는 build도 수행                                                                 |
+| UI 공개 API/구현            | UI lint/타입 검사, client/admin build                                                                                                  |
+| token                       | 현재 lint/tsconfig/script가 없다는 공백 보고. 소스 검토와 선언된 소비자 client build만으로 token 전체 타입 검사가 됐다고 주장하지 않음 |
+| ESLint react만              | client/admin/UI lint. base 또는 관련 의존성이 바뀌면 server도 포함                                                                     |
+| TS react만                  | client/admin 앱 타입 검사와 UI 타입 검사. node면 server와 두 Vite config, base면 모든 소비자                                           |
+| catalog/lockfile/공통 graph | 변경된 항목의 직접·전이 소비자를 찾고 해당 task 실행. 의존성 변경 작업의 승인 범위에서 frozen lockfile 검사와 peer 검사도 수행         |
+| 문서만                      | 경로·명령·근거·diff 확인. 전체 build나 설치를 강제하지 않음                                                                            |
 
 ### 실제 명령과 실행 위치
 
 아래 script 명령은 저장소 루트에서 실행한다. 일반 검증에는 설치·dev/start·DB 명령을 포함하지 않는다.
 
-| Workspace | lint | 타입 검사 | build |
-| --- | --- | --- | --- |
-| client | `pnpm --filter @mumudding/client lint` | 아래 app/node 직접 검사 | `pnpm --filter @mumudding/client build` |
-| admin | `pnpm --filter @mumudding/admin lint` | 아래 app/node 직접 검사 | `pnpm --filter @mumudding/admin build` |
-| server | `pnpm --filter @mumudding/server lint` | `pnpm --filter @mumudding/server typecheck` | `pnpm --filter @mumudding/server build` |
-| UI | `pnpm --filter @mds/ui lint` | 아래 UI 직접 검사 | 자체 script 없음 |
+| Workspace | lint                                   | 타입 검사                                   | build                                   |
+| --------- | -------------------------------------- | ------------------------------------------- | --------------------------------------- |
+| client    | `pnpm --filter @mumudding/client lint` | 아래 app/node 직접 검사                     | `pnpm --filter @mumudding/client build` |
+| admin     | `pnpm --filter @mumudding/admin lint`  | 아래 app/node 직접 검사                     | `pnpm --filter @mumudding/admin build`  |
+| server    | `pnpm --filter @mumudding/server lint` | `pnpm --filter @mumudding/server typecheck` | `pnpm --filter @mumudding/server build` |
+| UI        | `pnpm --filter @mds/ui lint`           | 아래 UI 직접 검사                           | 자체 script 없음                        |
 
 client/admin 각 디렉터리에서:
 

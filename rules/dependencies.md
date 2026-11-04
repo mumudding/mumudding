@@ -8,10 +8,10 @@
 
 새 의존성 승인 절차는 [공통 작업 절차](workflow.md)를 따른다. 승인 후 아래 기준으로 배치한다.
 
-| 선언 | 판단 기준과 이유 |
-| --- | --- |
-| dependencies | 런타임에서 import하는 구현 의존성. 서버 Express/pg, UI의 clsx처럼 실제 소유 패키지가 선언한다 |
-| devDependencies | 해당 Workspace의 빌드·검증·개발 도구, 공통 ESLint/TS preset. 루트 설치에 기대면 독립 설치/실행이 깨진다 |
+| 선언             | 판단 기준과 이유                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| dependencies     | 런타임에서 import하는 구현 의존성. 서버 Express/pg, UI의 clsx처럼 실제 소유 패키지가 선언한다                                                           |
+| devDependencies  | 해당 Workspace의 빌드·검증·개발 도구, 공통 ESLint/TS preset. 루트 설치에 기대면 독립 설치/실행이 깨진다                                                 |
 | peerDependencies | 소비자가 제공해야 하는 호환성 계약. 공유 UI의 React/React DOM, ESLint preset의 ESLint/TS가 해당한다. 로컬 검증에 필요한 devDependency는 별도로 검토한다 |
 
 - 승인된 설치는 소유 Workspace를 `--filter <정확한 package name>`로 지정한다. 루트는 Turbo 같은 저장소 도구에 한정한다. 설치 편의를 위해 모든 의존성을 루트에 올리지 않는다.

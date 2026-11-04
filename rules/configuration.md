@@ -14,12 +14,12 @@ TypeScript·ESLint 설정 변경 때 [공통 작업 절차](workflow.md)와 [의
 
 ## 실행 환경과 코드 성격에 따른 선택
 
-| 대상 | 현재 설정 / 선택 이유 |
-| --- | --- |
-| client/admin의 브라우저 소스, UI | TS `@mumudding/typescript-config/react.json`, ESLint `@mumudding/eslint-config/react`. JSX·DOM과 Vite 번들러 해석이 필요하다 |
-| server | TS `@mumudding/typescript-config/node.json`, ESLint `@mumudding/eslint-config/node`. tsc 출력 JS를 Node ESM으로 실행하므로 NodeNext와 Node 타입을 사용한다 |
-| client/admin의 vite.config.ts | 각 tsconfig.node.json이 node preset을 확장한다. 프론트 앱 안의 파일이어도 실행 환경은 Node다. 현재 ESLint의 `*.config.*` ignore로 lint 대상에서는 빠져 있다 |
-| mds-token의 순수 TS 상수 | 현재 tsconfig/ESLint 설정이 없다. 도입 시 TS base.json에 실제 소비 방식에 맞는 lib/module/moduleResolution/types를 명시하는 안을 검토한다. ESLint는 /base의 baseConfig와 prettierConfig를 활용하고 필요한 환경만 더한다. React·DOM·Node 전역을 불필요하게 끌어오지 않는다 |
+| 대상                             | 현재 설정 / 선택 이유                                                                                                                                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| client/admin의 브라우저 소스, UI | TS `@mumudding/typescript-config/react.json`, ESLint `@mumudding/eslint-config/react`. JSX·DOM과 Vite 번들러 해석이 필요하다                                                                                                                                              |
+| server                           | TS `@mumudding/typescript-config/node.json`, ESLint `@mumudding/eslint-config/node`. tsc 출력 JS를 Node ESM으로 실행하므로 NodeNext와 Node 타입을 사용한다                                                                                                                |
+| client/admin의 vite.config.ts    | 각 tsconfig.node.json이 node preset을 확장한다. 프론트 앱 안의 파일이어도 실행 환경은 Node다. 현재 ESLint의 `*.config.*` ignore로 lint 대상에서는 빠져 있다                                                                                                               |
+| mds-token의 순수 TS 상수         | 현재 tsconfig/ESLint 설정이 없다. 도입 시 TS base.json에 실제 소비 방식에 맞는 lib/module/moduleResolution/types를 명시하는 안을 검토한다. ESLint는 /base의 baseConfig와 prettierConfig를 활용하고 필요한 환경만 더한다. React·DOM·Node 전역을 불필요하게 끌어오지 않는다 |
 
 base만 확장하면 자동으로 환경 중립이 되는 것은 아니다. TypeScript 기본 lib·보이는 ambient 타입도 확인한다. token은 Vite에 소스로 제공되지만, 향후 Node 소비 여부나 출력 방식은 별도 결정이므로 새 preset을 미리 만들지 않는다.
 
