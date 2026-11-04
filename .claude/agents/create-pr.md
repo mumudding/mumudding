@@ -7,4 +7,4 @@ description: >-
   기존 PR의 제목·본문·base를 수정할 때 사용한다.
 ---
 
-@../../.agents/skills/create-pr/SKILL.md
+@.agents/skills/create-pr/SKILL.md
