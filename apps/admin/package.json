@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@mds/ui": "workspace:*",
+    "@mds/token": "workspace:*",
+    "pretendard": "catalog:",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5"
