@@ -1,0 +1,160 @@
+/*
+ * 타이포그래피 토큰 (Pretendard)
+ *
+ * 출처: 디자인 시스템 v0.2 "02 타이포그래피" · "04 CSS 변수" (H2 "사용 토큰" 표는 이 중 모바일 값을 옮긴 것).
+ * --typo-* 변수가 값의 원본이고, 화면에서는 Tailwind text-{token} 클래스로 쓴다 (md:text-title-l 같은 변형도 된다).
+ * 가격·시간·날짜·글자 수는 Tailwind 기본 tabular-nums, 말줄임은 truncate(1줄)·line-clamp-2(2줄)를 쓴다.
+ *
+ * 규칙
+ * - line-height는 px로 쓴다 (4px 그리드, 반올림 차이로 높이가 어긋나지 않게).
+ * - letter-spacing은 em으로 쓴다 (크기가 바뀌어도 비율 유지).
+ * - font-weight는 400 / 600 / 700만 쓴다. 선택 상태를 굵기로 표시하지 않는다.
+ * - 최소 글자 크기는 12px이다.
+ * - 태블릿(md, 600px 이상)에서는 display와 title.L만 값이 바뀐다. 토큰 이름은 그대로 두고 값만 바꾼다.
+ */
+
+:root {
+  --typo-display-size: 28px;
+  --typo-display-lh: 38px;
+  --typo-display-weight: 700;
+  --typo-display-ls: -0.025em;
+
+  --typo-title-l-size: 24px;
+  --typo-title-l-lh: 32px;
+  --typo-title-l-weight: 700;
+  --typo-title-l-ls: -0.02em;
+
+  --typo-title-m-size: 20px;
+  --typo-title-m-lh: 28px;
+  --typo-title-m-weight: 700;
+  --typo-title-m-ls: -0.02em;
+
+  --typo-title-s-size: 18px;
+  --typo-title-s-lh: 24px;
+  --typo-title-s-weight: 600;
+  --typo-title-s-ls: -0.015em;
+
+  --typo-heading-size: 16px;
+  --typo-heading-lh: 22px;
+  --typo-heading-weight: 700;
+  --typo-heading-ls: -0.01em;
+
+  --typo-label-l-size: 16px;
+  --typo-label-l-lh: 22px;
+  --typo-label-l-weight: 600;
+  --typo-label-l-ls: -0.005em;
+
+  --typo-body-l-size: 17px;
+  --typo-body-l-lh: 26px;
+  --typo-body-l-weight: 400;
+  --typo-body-l-ls: -0.01em;
+
+  --typo-body-m-size: 16px;
+  --typo-body-m-lh: 24px;
+  --typo-body-m-weight: 400;
+  --typo-body-m-ls: -0.005em;
+
+  --typo-body-s-size: 14px;
+  --typo-body-s-lh: 21px;
+  --typo-body-s-weight: 400;
+  --typo-body-s-ls: 0;
+
+  --typo-label-m-size: 14px;
+  --typo-label-m-lh: 20px;
+  --typo-label-m-weight: 600;
+  --typo-label-m-ls: 0;
+
+  --typo-label-s-size: 12px;
+  --typo-label-s-lh: 16px;
+  --typo-label-s-weight: 600;
+  --typo-label-s-ls: 0;
+
+  --typo-caption-size: 12px;
+  --typo-caption-lh: 18px;
+  --typo-caption-weight: 400;
+  --typo-caption-ls: 0;
+}
+
+/* 태블릿 (md = 600px 이상): 컴포넌트에서 분기하지 않고 값만 바꾼다. */
+:root {
+  @variant md {
+    --typo-display-size: 32px;
+    --typo-display-lh: 42px;
+    --typo-title-l-size: 26px;
+    --typo-title-l-lh: 36px;
+  }
+}
+
+@theme {
+  /* 글자 크기·굵기·행간·자간·글꼴 기본 스케일 제거 (text-sm, font-bold, leading-6, tracking-tight 등) */
+  --text-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+
+  --font-sans:
+    "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
+    system-ui, sans-serif;
+
+  /* text-{token}: size, line-height, weight, letter-spacing을 한 번에 적용한다. */
+  --text-display: var(--typo-display-size);
+  --text-display--line-height: var(--typo-display-lh);
+  --text-display--font-weight: var(--typo-display-weight);
+  --text-display--letter-spacing: var(--typo-display-ls);
+
+  --text-title-l: var(--typo-title-l-size);
+  --text-title-l--line-height: var(--typo-title-l-lh);
+  --text-title-l--font-weight: var(--typo-title-l-weight);
+  --text-title-l--letter-spacing: var(--typo-title-l-ls);
+
+  --text-title-m: var(--typo-title-m-size);
+  --text-title-m--line-height: var(--typo-title-m-lh);
+  --text-title-m--font-weight: var(--typo-title-m-weight);
+  --text-title-m--letter-spacing: var(--typo-title-m-ls);
+
+  --text-title-s: var(--typo-title-s-size);
+  --text-title-s--line-height: var(--typo-title-s-lh);
+  --text-title-s--font-weight: var(--typo-title-s-weight);
+  --text-title-s--letter-spacing: var(--typo-title-s-ls);
+
+  --text-heading: var(--typo-heading-size);
+  --text-heading--line-height: var(--typo-heading-lh);
+  --text-heading--font-weight: var(--typo-heading-weight);
+  --text-heading--letter-spacing: var(--typo-heading-ls);
+
+  --text-label-l: var(--typo-label-l-size);
+  --text-label-l--line-height: var(--typo-label-l-lh);
+  --text-label-l--font-weight: var(--typo-label-l-weight);
+  --text-label-l--letter-spacing: var(--typo-label-l-ls);
+
+  --text-body-l: var(--typo-body-l-size);
+  --text-body-l--line-height: var(--typo-body-l-lh);
+  --text-body-l--font-weight: var(--typo-body-l-weight);
+  --text-body-l--letter-spacing: var(--typo-body-l-ls);
+
+  --text-body-m: var(--typo-body-m-size);
+  --text-body-m--line-height: var(--typo-body-m-lh);
+  --text-body-m--font-weight: var(--typo-body-m-weight);
+  --text-body-m--letter-spacing: var(--typo-body-m-ls);
+
+  --text-body-s: var(--typo-body-s-size);
+  --text-body-s--line-height: var(--typo-body-s-lh);
+  --text-body-s--font-weight: var(--typo-body-s-weight);
+  --text-body-s--letter-spacing: var(--typo-body-s-ls);
+
+  --text-label-m: var(--typo-label-m-size);
+  --text-label-m--line-height: var(--typo-label-m-lh);
+  --text-label-m--font-weight: var(--typo-label-m-weight);
+  --text-label-m--letter-spacing: var(--typo-label-m-ls);
+
+  --text-label-s: var(--typo-label-s-size);
+  --text-label-s--line-height: var(--typo-label-s-lh);
+  --text-label-s--font-weight: var(--typo-label-s-weight);
+  --text-label-s--letter-spacing: var(--typo-label-s-ls);
+
+  --text-caption: var(--typo-caption-size);
+  --text-caption--line-height: var(--typo-caption-lh);
+  --text-caption--font-weight: var(--typo-caption-weight);
+  --text-caption--letter-spacing: var(--typo-caption-ls);
+}
