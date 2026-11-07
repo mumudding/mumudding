@@ -10,7 +10,7 @@
 
 - 현재 build는 `^build` 후 `dist/**`를 출력으로, lint는 `^lint` 후 출력 없이 실행한다. `^`는 의존 패키지의 같은 task를 뜻한다. 루트 dev는 persistent/cache:false이며 앱 내부의 실제 scripts를 실행한다.
 - UI/token/config에 없는 build 스크립트가 자동 생성되는 것은 아니다. source package는 현재 앱 번들링에 포함되므로 빈 build 스크립트를 채워 넣지 않는다. 컴파일 패키지로 전환할 때만 JS/타입 exports·생성물·소비 task를 함께 설계한다.
-- 변경 task는 dry-run으로 command/dependencies/outputs를 확인한다. 실행하지 않는 transit node를 검증 성공으로 세지 않는다. typecheck는 현재 server의 script만 있고 Turbo task는 없다. 테스트 task도 없다.
+- 변경 task는 dry-run으로 command/dependencies/outputs를 확인한다. 실행하지 않는 transit node를 검증 성공으로 세지 않는다. typecheck는 client/admin/server/UI에 script가 있고 Turbo에서는 `^typecheck` 후 출력 없이 실행한다. 테스트 task는 없다.
 - 기본 inputs는 Git 관리 패키지 파일 중심이다. inputs를 지정할 때 기본 입력을 유지할 필요가 있으면 `$TURBO_DEFAULT$`를 함께 쓰고, 패키지 밖 설정/생성 입력이 해시에 반영되는지 확인한다. 공통 소스 변경이 소비자 캐시를 무효화하는지 확인 없이 캐시를 신뢰하지 않는다.
 - 결과에 영향을 주는 환경 변수는 task의 env, 실제 공통 변수만 globalEnv로 관리한다. passThroughEnv는 전달 목적이며 값 변경의 캐시 무효화와 다르다. `.env`는 현재 gitignore 대상이므로 파일 기반 설정도 필요한 task inputs에 포함되는지 검토한다. Turbo가 dotenv를 대신 로드한다고 가정하지 않는다.
 - 현재 명시적 env/globalEnv/inputs는 없다. 미래 VITE_* 값이나 codegen 도입 시 framework 추론과 dry-run을 확인한다. 현재 server의 tsc는 DATABASE_URL 없이 컴파일되므로 런타임 DB 비밀값을 모든 build의 hash에 무조건 넣지 않는다.
@@ -21,16 +21,16 @@
 
 아래는 현재 존재하는 script/실행 도구다. 먼저 package.json을 재확인하고 관련 항목만 선택한다.
 
-| 변경 범위                   | 검증 범위                                                                                                                              |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| client 또는 admin 내부      | 해당 앱 lint/build. 타입만 검사하려면 아래 app/node 직접 검사를 각각 실행                                                              |
-| server 내부                 | 서버 소스는 lint/typecheck, ESM import·실행 설정 변경에는 build도 수행                                                                 |
-| UI 공개 API/구현            | UI lint/타입 검사, client/admin build                                                                                                  |
-| token                       | 현재 lint/tsconfig/script가 없다는 공백 보고. 소스 검토와 선언된 소비자 client build만으로 token 전체 타입 검사가 됐다고 주장하지 않음 |
-| ESLint react만              | client/admin/UI lint. base 또는 관련 의존성이 바뀌면 server도 포함                                                                     |
-| TS react만                  | client/admin 앱 타입 검사와 UI 타입 검사. node면 server와 두 Vite config, base면 모든 소비자                                           |
-| catalog/lockfile/공통 graph | 변경된 항목의 직접·전이 소비자를 찾고 해당 task 실행. 의존성 변경 작업의 승인 범위에서 frozen lockfile 검사와 peer 검사도 수행         |
-| 문서만                      | 경로·명령·근거·diff 확인. 전체 build나 설치를 강제하지 않음                                                                            |
+| 변경 범위                   | 검증 범위                                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| client 또는 admin 내부      | 해당 앱 lint/build. 타입만 검사하려면 해당 앱 typecheck(app/node 모두 포함) 실행                                               |
+| server 내부                 | 서버 소스는 lint/typecheck, ESM import·실행 설정 변경에는 build도 수행                                                         |
+| UI 공개 API/구현            | UI lint/타입 검사, client/admin build                                                                                          |
+| token                       | token lint, CSS 변경은 client/admin build와 생성 CSS 확인. 토큰 클래스 이름을 바꾸면 UI `cn` 목록도 수정                       |
+| ESLint react만              | client/admin/UI lint. base 또는 관련 의존성이 바뀌면 server도 포함                                                             |
+| TS react만                  | client/admin 앱 타입 검사와 UI 타입 검사. node면 server와 두 Vite config, base면 모든 소비자                                   |
+| catalog/lockfile/공통 graph | 변경된 항목의 직접·전이 소비자를 찾고 해당 task 실행. 의존성 변경 작업의 승인 범위에서 frozen lockfile 검사와 peer 검사도 수행 |
+| 문서만                      | 경로·명령·근거·diff 확인. 전체 build나 설치를 강제하지 않음                                                                    |
 
 ### 실제 명령과 실행 위치
 
@@ -38,19 +38,19 @@
 
 | Workspace | lint                                   | 타입 검사                                   | build                                   |
 | --------- | -------------------------------------- | ------------------------------------------- | --------------------------------------- |
-| client    | `pnpm --filter @mumudding/client lint` | 아래 app/node 직접 검사                     | `pnpm --filter @mumudding/client build` |
-| admin     | `pnpm --filter @mumudding/admin lint`  | 아래 app/node 직접 검사                     | `pnpm --filter @mumudding/admin build`  |
+| client    | `pnpm --filter @mumudding/client lint` | `pnpm --filter @mumudding/client typecheck` | `pnpm --filter @mumudding/client build` |
+| admin     | `pnpm --filter @mumudding/admin lint`  | `pnpm --filter @mumudding/admin typecheck`  | `pnpm --filter @mumudding/admin build`  |
 | server    | `pnpm --filter @mumudding/server lint` | `pnpm --filter @mumudding/server typecheck` | `pnpm --filter @mumudding/server build` |
-| UI        | `pnpm --filter @mds/ui lint`           | 아래 UI 직접 검사                           | 자체 script 없음                        |
+| UI        | `pnpm --filter @mds/ui lint`           | `pnpm --filter @mds/ui typecheck`           | 자체 script 없음                        |
 
-client/admin 각 디렉터리에서:
+client/admin의 typecheck는 아래 두 검사를 실행한다. 개별 설정만 확인하려면 해당 앱 디렉터리에서 직접 실행할 수 있다:
 
 ```sh
 pnpm exec tsc --noEmit -p tsconfig.app.json
 pnpm exec tsc --noEmit -p tsconfig.node.json
 ```
 
-UI 디렉터리에서 `pnpm exec tsc --noEmit -p tsconfig.json`을 사용한다. task 계획은 루트에서 `pnpm exec turbo run build lint --dry=json`으로 확인한다. 루트의 `pnpm lint`, `pnpm build`는 Turbo 전체 실행이므로 위 필터 실행과 불필요하게 중복하지 않는다.
+UI의 typecheck는 `tsc --noEmit -p tsconfig.json`을 실행한다. task 계획은 루트에서 `pnpm exec turbo run build lint typecheck --dry=json`으로 확인한다. 루트의 `pnpm lint`, `pnpm build`는 Turbo 전체 실행이므로 위 필터 실행과 불필요하게 중복하지 않는다.
 
 소비자 탐색에는 manifest와 import 검색을 함께 사용한다. Turbo의 `--filter='...@mds/ui'`는 UI 및 역방향 소비자 선택에 쓸 수 있으나 실제 선택 task는 dry-run으로 확인한다. 불필요한 전역 build 대신 영향받는 패키지를 선택한다.
 
@@ -58,7 +58,7 @@ UI 디렉터리에서 `pnpm exec tsc --noEmit -p tsconfig.json`을 사용한다.
 
 ## 검사 공백과 완료 조건
 
-- token에는 lint/tsconfig/script가 없고, 앱/UI에는 typecheck script가 없다. 직접 tsc 실행 가능 여부와 script 존재를 혼동하지 않는다. 테스트·포맷 검사 script도 없으며 eslint-config-prettier는 포맷 검사 도구가 아니다.
+- token에는 lint script만 있고 CSS를 검사하는 ESLint 설정은 없다. client/admin/server/UI에는 typecheck script가 있다. 테스트·포맷 검사 script는 없으며 eslint-config-prettier는 포맷 검사 도구가 아니다.
 - vite.config.ts는 node 타입 검사에 포함되지만 lint에서는 제외된다. 서버 drizzle.config.ts는 src 밖이며 config ignore 대상이라 현재 lint/typecheck 모두 검사하지 않는다.
 - UI/API의 동작 확인은 [프론트 기준](frontend.md), 서버 HTTP는 [HTTP 기준](../apps/server/src/AGENTS.md), DB는 [DB 기준](../apps/server/src/db/AGENTS.md)을 해당 작업 때 따른다. 정적 검증을 실제 동작 검증으로 보고하지 않는다.
 - 변경 전후 Git 상태와 diff, `??` 파일을 확인한다. 필요한 지침·소스·테스트·migration 누락은 새 체크아웃의 재현을 깨뜨린다. 기존 사용자 변경을 되돌리거나 일괄 스테이징하지 않는다.

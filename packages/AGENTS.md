@@ -5,7 +5,7 @@
 [루트 목차](../AGENTS.md)와 [공통 작업 절차](../rules/workflow.md)를 먼저 읽는다. 이 문서는 `packages/**`의 패키지 설계와 모든 Workspace의 공개 경계에 적용한다. React 구현/스타일/상태/API 요청 설계는 범위 밖이고 서버 구현은 서버 하네스를 함께 따른다.
 
 - pnpm workspace는 `apps/*`, `packages/*`, 루트 packageManager는 pnpm 11.5.2다. 앱/설정 scope는 `@mumudding`, 디자인 시스템은 실제로 `@mds/ui`, `@mds/token`이다. 폴더명으로 scope를 추측하거나 일괄 변경하지 않는다.
-- UI는 `exports["."] = "./src/index.ts"`, token은 `exports["./theme.css"] = "./src/theme.css"`로 소스를 제공한다. 자체 build/dist와 별도 main/types 필드는 없다. 앱이 소스를 번들링하는 현재 계약을 유지한다.
+- UI는 `exports["."] = "./src/index.ts"`, token은 `exports["./theme.css"]`, `exports["./base.css"]`(CSS만)로 소스를 제공한다. 자체 build/dist와 별도 main/types 필드는 없다. 앱이 소스를 번들링하는 현재 계약을 유지한다.
 - ESLint는 `/base`, `/node`, `/react`의 JS, TypeScript는 `/base.json`, `/node.json`, `/react.json`의 JSON을 직접 공개한다. 모든 패키지는 현재 private다. 외부 publish는 별도 작업이다.
 - 현재 그래프·소비 여부·검증 공백은 변경 시 manifest/import를 다시 확인한다. 의존성 선언은 [의존성 관리](../rules/dependencies.md), preset은 [공통 설정](../rules/configuration.md), Turbo와 검증은 [검증 절차](../rules/verification.md)를 해당 변경 때 읽는다.
 
@@ -31,7 +31,7 @@
 
 ## 디자인 시스템 경계
 
-- token은 Tailwind v4 테마 CSS(`@mds/token/theme.css`)만 제공하며 React·DOM·앱 설정을 사용하지 않는다. 이런 독립성을 유지하고 UI나 앱을 역참조하지 않는다.
+- token은 Tailwind v4 테마 CSS(`@mds/token/theme.css`)와 문서 기본 규칙 CSS(`@mds/token/base.css`)만 제공하며 React·DOM·앱 설정을 사용하지 않는다. 이런 독립성을 유지하고 UI나 앱을 역참조하지 않는다.
 - UI가 token을 실제로 사용하게 되면 `@mds/token` 직접 의존성과 공개 import를 추가한다. 현재 UI → token 관계는 없으므로 이미 연결됐다고 가정하지 않는다.
 - UI에는 앱의 대학/식단 비즈니스 로직, 인증 상태, 서버 환경/DB 코드를 넣지 않는다. 공개 컴포넌트/유틸 타입 변경은 client/admin 영향으로 검토한다. 구체적인 React 구현 규칙은 [UI 하네스](mds-ui/AGENTS.md)의 책임이다.
 - TS 소스 export는 Vite 소비에는 맞지만 Node 배포 호환성까지 증명하지 않는다. 서버에서 공통 런타임 코드를 소비하게 되면 Node가 실행할 JS와 타입 진입점, ESM 확장자, 빌드 순서를 먼저 검증한다. 무조건 모든 패키지에 dist 빌드를 추가하지 않는다.
