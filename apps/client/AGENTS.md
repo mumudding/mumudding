@@ -11,7 +11,7 @@
 - `src/shared/apis/query-client.ts`에 안정적인 QueryClient 인스턴스가 있다. 실제 요청/query key/mutation/폼/공통 훅/에러 경계는 아직 없다. 새 기능이 생기면 관련 코드 가까이 배치하고 모든 레이어를 먼저 만들지 않는다.
 - 서버 상태 정책은 현재 위치인 `src/shared/apis/`에서 관리한다. `src/apis/`로 바꾸기 위해 이동하지 않는다. 세부 배치와 조건부 Query 선택은 API 문서를 따른다.
 - `src/lib/utils.ts`는 UI 패키지의 cn을 재-export한다. 같은 클래스 결합 함수를 새로 구현하지 않는다.
-- 글로벌 CSS는 Tailwind import와 Pretendard 우선 font-sans 선언을 갖지만 폰트 파일 로딩은 확인되지 않았다. 토큰은 비어 있고 현재 화면은 Tailwind 기본 색상을 사용한다. 없는 토큰/폰트가 연결됐다고 가정하지 않는다.
+- 글로벌 CSS는 `tailwindcss` 다음에 `@mds/token/theme.css`를 import한다. Tailwind 기본 색·spacing 등은 비어 있으며 Semantic 토큰 클래스만 생성된다. font-sans는 Pretendard 우선이지만 폰트 파일 로딩은 아직 없다. 없는 토큰/폰트가 연결됐다고 가정하지 않는다.
 
 ## 검증
 

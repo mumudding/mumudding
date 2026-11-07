@@ -1,0 +1,219 @@
+/*
+ * 머먹띵 디자인 토큰 (Tailwind v4 테마)
+ *
+ * 토큰 값의 단일 원본이다. CSS 변수와 Tailwind 유틸리티는 모두 이 파일에서 만들어진다.
+ * 출처: 머먹띵 개발 핸드오프 H2 "사용 토큰". 이 목록 밖의 토큰은 추가하지 않는다.
+ *
+ * 사용법 (앱 글로벌 CSS):
+ *   @import "tailwindcss";
+ *   @import "@mds/token/theme.css";
+ *
+ * 클래스 이름 규칙: 토큰 경로의 분류 부분을 Tailwind 유틸리티로 바꾸고, 나머지는 점을 하이픈으로, 대문자를 소문자로 바꾼다.
+ *   color.bg.default          → bg-default
+ *   color.action.primary.fg   → text-action-primary   (fg는 글자색이므로 text-)
+ *   title.L                   → text-title-l
+ *   space.16                  → p-16, gap-16, w-16 ... (숫자 = px)
+ *   radius.lg                 → rounded-lg
+ *   elevation.1               → shadow-elevation-1
+ *   duration.slow / easing.enter / z.modal → duration-slow / ease-enter / z-modal
+ */
+
+/*
+ * Primitive 팔레트
+ * 화면에서 직접 쓰지 않는다. @theme 밖에 두어 bg-navy-800 같은 클래스가 만들어지지 않게 한다.
+ * 핸드오프 표에 있는 값만 둔다. sky.700, success.500, success.700은 값이 확정되지 않아 빠져 있다.
+ */
+:root {
+  --gray-0: #ffffff;
+  --gray-50: #f7f9fc;
+  --gray-100: #f0f3f6;
+  --gray-200: #e3e6eb;
+  --gray-300: #d0d5db;
+  --gray-500: #808790;
+  --gray-600: #666c75;
+  --gray-700: #4e545d;
+  --gray-900: #191f26;
+
+  --navy-50: #f2f7fe;
+  --navy-500: #4d7fcf;
+  --navy-800: #0b3c86;
+  --navy-900: #002968;
+  --navy-950: #001844;
+
+  --sky-50: #f0f8fe;
+  --sky-500: #0086d1;
+  --sky-600: #0470af;
+
+  --success-50: #eafaec;
+
+  --danger-50: #fef2f1;
+  --danger-700: #963633;
+}
+
+@theme {
+  /*
+   * Tailwind 기본 스케일 제거
+   * 토큰과 겹치는 기본값을 비워서 토큰 밖 값이 클래스로 만들어지지 않게 한다.
+   * 이 아래의 정의보다 먼저 와야 한다.
+   */
+  --color-*: initial;
+  --spacing-*: initial;
+  --spacing: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --ease-*: initial;
+
+  /* ---------- Color: bg (bg-*) ---------- */
+  --background-color-default: var(--gray-0);
+  --background-color-subtle: var(--gray-50);
+  --background-color-muted: var(--gray-100);
+  --background-color-elevated: var(--gray-0);
+  --background-color-overlay: color-mix(
+    in srgb,
+    var(--navy-950) 48%,
+    transparent
+  );
+  --background-color-selected: var(--sky-50);
+  --background-color-highlight: var(--navy-50);
+  --background-color-highlight-strong: var(--navy-800);
+  --background-color-action-primary: var(--navy-800);
+  --background-color-action-secondary: var(--gray-0);
+  --background-color-action-neutral: var(--gray-100);
+  --background-color-action-danger: var(--danger-700);
+  --background-color-status-success: var(--success-50);
+  --background-color-status-info: var(--sky-50);
+  --background-color-status-danger: var(--danger-50);
+
+  /* ---------- Color: text, fg (text-*) ---------- */
+  --text-color-primary: var(--gray-900);
+  --text-color-secondary: var(--gray-700);
+  --text-color-tertiary: var(--gray-600);
+  --text-color-inverse: var(--gray-0);
+  --text-color-brand: var(--navy-900);
+  --text-color-link: var(--sky-600);
+  --text-color-action-primary: var(--gray-0);
+  --text-color-action-secondary: var(--navy-900);
+  --text-color-action-neutral: var(--gray-700);
+  --text-color-action-danger: var(--gray-0);
+  --text-color-status-danger: var(--danger-700);
+
+  /* ---------- Color: border (border-*) ---------- */
+  --border-color-default: var(--gray-200);
+  --border-color-subtle: var(--gray-100);
+  --border-color-strong: var(--gray-500);
+  --border-color-selected: var(--sky-500);
+  --border-color-highlight: var(--navy-500);
+  --border-color-focus: var(--sky-500);
+  --border-color-action-secondary: var(--gray-300);
+
+  /* 포커스 링은 outline으로 그린다. 값은 border.focus를 그대로 참조한다 (outline-focus). */
+  --outline-color-focus: var(--border-color-focus);
+
+  /* ---------- Typography (text-*: size, line-height, weight, letter-spacing을 한 번에) ---------- */
+  --font-sans:
+    "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+  --text-display: 32px;
+  --text-display--line-height: 42px;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.025em;
+
+  --text-title-l: 24px;
+  --text-title-l--line-height: 32px;
+  --text-title-l--font-weight: 700;
+  --text-title-l--letter-spacing: -0.02em;
+
+  --text-title-m: 20px;
+  --text-title-m--line-height: 28px;
+  --text-title-m--font-weight: 700;
+  --text-title-m--letter-spacing: -0.02em;
+
+  --text-title-s: 18px;
+  --text-title-s--line-height: 24px;
+  --text-title-s--font-weight: 600;
+  --text-title-s--letter-spacing: -0.015em;
+
+  --text-heading: 16px;
+  --text-heading--line-height: 22px;
+  --text-heading--font-weight: 700;
+  --text-heading--letter-spacing: -0.01em;
+
+  --text-label-l: 16px;
+  --text-label-l--line-height: 22px;
+  --text-label-l--font-weight: 600;
+  --text-label-l--letter-spacing: -0.005em;
+
+  --text-body-l: 17px;
+  --text-body-l--line-height: 26px;
+  --text-body-l--font-weight: 400;
+  --text-body-l--letter-spacing: -0.01em;
+
+  --text-body-m: 16px;
+  --text-body-m--line-height: 24px;
+  --text-body-m--font-weight: 400;
+  --text-body-m--letter-spacing: -0.005em;
+
+  --text-body-s: 14px;
+  --text-body-s--line-height: 21px;
+  --text-body-s--font-weight: 400;
+  --text-body-s--letter-spacing: 0;
+
+  --text-label-m: 14px;
+  --text-label-m--line-height: 20px;
+  --text-label-m--font-weight: 600;
+  --text-label-m--letter-spacing: 0;
+
+  --text-label-s: 12px;
+  --text-label-s--line-height: 16px;
+  --text-label-s--font-weight: 600;
+  --text-label-s--letter-spacing: 0;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 18px;
+  --text-caption--font-weight: 400;
+  --text-caption--letter-spacing: 0;
+
+  /* ---------- Spacing (숫자 = px) ---------- */
+  --spacing-2: 2px;
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-40: 40px;
+  /* 건의하기 하단 버튼 영역 (iOS 홈 인디케이터) */
+  --spacing-safe-bottom: 34px;
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* ---------- Elevation ---------- */
+  --shadow-elevation-1:
+    0 1px 2px rgb(0 24 68 / 0.06), 0 1px 3px rgb(0 24 68 / 0.08);
+  --shadow-elevation-3: 0 8px 32px rgb(0 24 68 / 0.2);
+
+  /* ---------- Motion ---------- */
+  --transition-duration-slow: 300ms;
+  --transition-duration-normal: 200ms;
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------- Layer ---------- */
+  --z-index-sticky: 100;
+  --z-index-overlay: 300;
+  --z-index-modal: 400;
+}
