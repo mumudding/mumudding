@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "@mds/token/theme.css";
+@import "@mds/token/base.css";
+
+/* 공통 UI(@mds/ui)는 node_modules에 링크되어 기본 스캔에서 빠지므로, 클래스를 만들도록 소스 경로를 등록한다. */
+@source "../../node_modules/@mds/ui/src";
 
 html,
 body,
@@ -8,4 +13,10 @@ body,
 
 body {
   margin: 0;
+}
+
+/* 기본 본문 여백을 유지하면서 가로 화면의 노치를 피한다. */
+.app-layout {
+  padding-left: max(var(--spacing-24), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--spacing-24), env(safe-area-inset-right, 0px));
 }

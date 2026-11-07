@@ -1,0 +1,94 @@
+/*
+ * 컬러 토큰
+ *
+ * Primitive는 :root CSS 변수로만 두고, 화면에서 쓰는 클래스는 Semantic 토큰만 만든다.
+ * 색은 유틸리티 전용 네임스페이스에 둔다. bg 토큰은 bg-*로만, text 토큰은 text-*로만 쓸 수 있다.
+ */
+
+/*
+ * Primitive 팔레트
+ * 화면에서 직접 쓰지 않는다. @theme 밖에 두어 bg-navy-800 같은 클래스가 만들어지지 않게 한다.
+ */
+:root {
+  --gray-0: #ffffff;
+  --gray-50: #f7f9fc;
+  --gray-100: #f0f3f6;
+  --gray-200: #e3e6eb;
+  --gray-300: #d0d5db;
+  --gray-500: #808790;
+  --gray-600: #666c75;
+  --gray-700: #4e545d;
+  --gray-900: #191f26;
+
+  --navy-50: #f2f7fe;
+  --navy-500: #4d7fcf;
+  --navy-800: #0b3c86;
+  --navy-900: #002968;
+  --navy-950: #001844;
+
+  --sky-50: #f0f8fe;
+  --sky-500: #0086d1;
+  --sky-600: #0470af;
+  --sky-700: #045a8e;
+
+  --success-50: #eafaec;
+  --success-500: #24ae56;
+  --success-700: #046e30;
+
+  --danger-50: #fef2f1;
+  --danger-700: #963633;
+}
+
+@theme {
+  /* Tailwind 기본 색 팔레트 제거 (bg-blue-500, text-white 등) */
+  --color-*: initial;
+
+  /* ---------- bg (bg-*) ---------- */
+  --background-color-default: var(--gray-0);
+  --background-color-subtle: var(--gray-50);
+  --background-color-muted: var(--gray-100);
+  --background-color-elevated: var(--gray-0);
+  --background-color-overlay: color-mix(
+    in srgb,
+    var(--navy-950) 48%,
+    transparent
+  );
+  --background-color-selected: var(--sky-50);
+  --background-color-highlight: var(--navy-50);
+  --background-color-highlight-strong: var(--navy-800);
+  --background-color-action-primary: var(--navy-800);
+  --background-color-action-secondary: var(--gray-0);
+  --background-color-action-neutral: var(--gray-100);
+  --background-color-action-danger: var(--danger-700);
+  --background-color-status-success: var(--success-50);
+  --background-color-status-info: var(--sky-50);
+  --background-color-status-danger: var(--danger-50);
+
+  /* ---------- text, fg (text-*) ---------- */
+  --text-color-primary: var(--gray-900);
+  --text-color-secondary: var(--gray-700);
+  --text-color-tertiary: var(--gray-600);
+  --text-color-inverse: var(--gray-0);
+  --text-color-brand: var(--navy-900);
+  --text-color-link: var(--sky-600);
+  --text-color-action-primary: var(--gray-0);
+  --text-color-action-secondary: var(--navy-900);
+  --text-color-action-neutral: var(--gray-700);
+  --text-color-action-danger: var(--gray-0);
+  --text-color-status-success: var(--success-700);
+  --text-color-status-info: var(--sky-700);
+  --text-color-status-danger: var(--danger-700);
+
+  /* ---------- border (border-*) ---------- */
+  --border-color-default: var(--gray-200);
+  --border-color-subtle: var(--gray-100);
+  --border-color-strong: var(--gray-500);
+  --border-color-selected: var(--sky-500);
+  --border-color-highlight: var(--navy-500);
+  --border-color-focus: var(--sky-500);
+  --border-color-action-secondary: var(--gray-300);
+  --border-color-status-success: var(--success-500);
+
+  /* 포커스 링은 outline으로 그린다. 값은 border.focus를 그대로 참조한다 (outline-focus). */
+  --outline-color-focus: var(--border-color-focus);
+}

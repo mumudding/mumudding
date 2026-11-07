@@ -1,0 +1,20 @@
+/*
+ * 문서 기본 규칙
+ * 토큰이 아니라 문서 전체에 적용하는 정책이다. theme.css와 별도로, 필요한 앱만 가져온다.
+ * theme.css의 변수(--typo-body-m-size)를 쓰며, 변수가 없으면 16px을 기본값으로 쓴다.
+ */
+
+@layer base {
+  /* 한글은 단어 단위로 줄바꿈하고, 긴 영문·숫자는 넘치지 않게 끊는다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  /* iOS Safari는 16px 미만 입력란에 포커스하면 화면을 확대한다. 기본 글자 크기를 16px(body.M)로 둔다. */
+  input,
+  textarea,
+  select {
+    font-size: var(--typo-body-m-size, 16px);
+  }
+}

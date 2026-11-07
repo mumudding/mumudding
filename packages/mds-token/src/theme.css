@@ -1,0 +1,32 @@
+/*
+ * 머먹띵 디자인 토큰 (Tailwind v4 테마) 진입점
+ *
+ * 값은 아래 파일에만 정의한다. 이 파일은 불러오는 순서만 관리한다.
+ *
+ *   color.css       Primitive 팔레트, Semantic 색
+ *   typography.css  타이포그래피 값, text-* 연결
+ *   scale.css       간격, radius, elevation, motion, layer, breakpoint
+ *
+ * 문서 전체에 적용되는 기본 규칙(줄바꿈, 입력란 글자 크기)은 토큰이 아니라서 base.css로 따로 가져온다.
+ *
+ * 각 파일은 자기 영역의 Tailwind 기본값을 먼저 비우고(--*: initial) 바로 아래에 토큰을 정의한다.
+ * 기본값 제거를 한 곳에 모으면 먼저 불러온 파일의 토큰까지 지워지므로 파일 밖으로 옮기지 않는다.
+ *
+ * 사용법 (앱 글로벌 CSS):
+ *   @import "tailwindcss";
+ *   @import "@mds/token/theme.css";
+ *   @import "@mds/token/base.css";   (문서 기본 규칙이 필요할 때. theme.css 다음에 둔다)
+ *
+ * 클래스 이름 규칙: 토큰 경로의 분류 부분을 Tailwind 유틸리티로 바꾸고, 나머지는 점을 하이픈으로, 대문자를 소문자로 바꾼다.
+ *   color.bg.default          → bg-default
+ *   color.action.primary.fg   → text-action-primary   (fg는 글자색이므로 text-)
+ *   title.L                   → text-title-l
+ *   space.16                  → p-16, gap-16, w-16 ... (숫자 = px)
+ *   radius.lg                 → rounded-lg
+ *   elevation.1               → shadow-elevation-1
+ *   duration.slow / easing.enter / z.modal → duration-slow / ease-enter / z-modal
+ */
+
+@import "./color.css";
+@import "./typography.css";
+@import "./scale.css";

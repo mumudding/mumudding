@@ -6,9 +6,9 @@
 
 ## 현재 구현
 
-- `@mds/ui`는 Button과 cn을 공개한다. Button 구현은 default export, barrel에서 named export한다. Compound/Context/공통 훅/별도 CSS는 없다.
+- `@mds/ui`는 Button과 cn을 공개한다. Button 구현은 default export, barrel에서 named export한다. UI에서 쓴 Tailwind 클래스는 두 앱의 글로벌 CSS가 `@source "../../node_modules/@mds/ui/src"`로 스캔해 생성한다(Tailwind 공식 문서의 외부 라이브러리 등록 방식). `src` 폴더 위치를 바꾸면 두 앱의 이 경로도 고친다. Compound/Context/공통 훅/별도 CSS는 없다.
 - Button은 ButtonHTMLAttributes와 children, 선택적 primary/secondary variant를 받는다. variant는 `_variant`로 버려지고 네이티브 button만 렌더한다. variant 스타일/로딩 처리가 이미 있는 것으로 가정하지 않는다.
-- token 연결과 공통 토큰 값은 없다. 클래스 조합에는 clsx + tailwind-merge 기반 cn이 있다.
+- UI는 token 패키지에 의존하지 않는다. 클래스 조합에는 clsx + tailwind-merge 기반 cn이 있고, 토큰 클래스 이름(타이포·safe-bottom·duration·ease·z)을 등록해 두었다. 토큰 이름을 바꾸거나 추가하면 이 목록도 함께 고친다.
 
 ## 컴포넌트와 Props
 
