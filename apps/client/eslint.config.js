@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 
 import reactConfig from "@mumudding/eslint-config/react";
 
@@ -9,7 +9,6 @@ const restrict = (files, patterns) => ({
 
 const APP_SHELL = [
   "@/pages",
-  "@/pages/**",
   "@/routers",
   "@/routers/**",
   "@/layouts",
@@ -18,11 +17,13 @@ const APP_SHELL = [
   "@/apps/**",
 ];
 
-const PAGES = readdirSync(new URL("./src/pages", import.meta.url), {
-  withFileTypes: true,
-})
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name);
+// 페이지 폴더마다 "다른 페이지 import 금지" 규칙을 만든다. src/pages가 아직 없으면 규칙 없이 지나간다.
+const PAGES_DIR = new URL("./src/pages", import.meta.url);
+const PAGES = existsSync(PAGES_DIR)
+  ? readdirSync(PAGES_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+  : [];
 
 export default [
   ...reactConfig,
