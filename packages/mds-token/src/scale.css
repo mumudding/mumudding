@@ -52,8 +52,10 @@
 
   --transition-duration-slow: 300ms;
   --transition-duration-normal: 200ms;
+  --transition-duration-fast: 120ms;
   --ease-enter: cubic-bezier(0, 0, 0, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
 
   /* ---------- Layer ---------- */
   --z-index-sticky: 100;
@@ -70,7 +72,7 @@
   --breakpoint-md: 600px;
 }
 
-/* 모션 감소: 이동·전환 시간을 0으로. 토큰 이름은 그대로 두고 값만 바꾼다. */
+/* 모션 감소: 이동·전환 시간을 0으로. 토큰 이름은 그대로 두고 값만 바꾼다. fast(120ms)는 색·투명도 전환용이라 유지한다. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --transition-duration-normal: 0ms;

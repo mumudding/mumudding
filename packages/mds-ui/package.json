@@ -8,7 +8,9 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -19,9 +21,18 @@
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
+    "@mds/token": "workspace:*",
     "@mumudding/eslint-config": "workspace:*",
     "@mumudding/typescript-config": "workspace:*",
+    "@storybook/react-vite": "catalog:",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react-dom": "^19.3.0",
     "eslint": "catalog:",
-    "typescript": "catalog:"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "catalog:",
+    "tailwindcss": "^4.3.3",
+    "typescript": "catalog:",
+    "vite": "^8.3.5"
   }
 }
