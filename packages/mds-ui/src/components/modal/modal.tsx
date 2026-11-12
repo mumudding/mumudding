@@ -2,7 +2,6 @@ import {
   type ComponentProps,
   createContext,
   type KeyboardEvent,
-  type MouseEvent,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -19,9 +18,15 @@ import { Slot } from "../../lib/slot";
 import { useControllableState } from "../../lib/use-controllable-state";
 import { cn } from "../../lib/utils";
 
+type Phase = "entering" | "open" | "exiting";
+
 interface ModalContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
+  present: boolean;
+  phase: Phase;
+  finishExit: () => void;
+  dismissOnOverlay: boolean;
   titleId: string;
   descriptionId: string;
 }
@@ -42,6 +47,7 @@ export interface ModalRootProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  dismissOnOverlay?: boolean;
   children: ReactNode;
 }
 
@@ -49,6 +55,7 @@ const Root = ({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  dismissOnOverlay = false,
   children,
 }: ModalRootProps) => {
   const [open, setOpen] = useControllableState({
@@ -56,12 +63,35 @@ const Root = ({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   });
+  const [present, setPresent] = useState(open);
+  const [entered, setEntered] = useState(false);
   const id = useId();
+
+  if (open && !present) {
+    setPresent(true);
+  }
+  const phase: Phase = !open ? "exiting" : entered ? "open" : "entering";
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => setEntered(true));
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+
   return (
     <ModalContext
       value={{
         open,
         setOpen,
+        present,
+        phase,
+        finishExit: () => {
+          setPresent(false);
+          setEntered(false);
+        },
+        dismissOnOverlay,
         titleId: `${id}-title`,
         descriptionId: `${id}-description`,
       }}
@@ -85,51 +115,88 @@ const Close = ({ children }: SlotChildProps) => {
   return <Slot onClick={() => setOpen(false)}>{children}</Slot>;
 };
 
+/* --------------------------------- Portal --------------------------------- */
+
+export interface ModalPortalProps {
+  children: ReactNode;
+  container?: HTMLElement;
+}
+
+const Portal = ({ children, container }: ModalPortalProps) => {
+  const { present } = useModalContext("Portal");
+  if (!present) {
+    return null;
+  }
+  return createPortal(<div>{children}</div>, container ?? document.body);
+};
+
+/* --------------------------------- Overlay -------------------------------- */
+
+export type ModalOverlayProps = Omit<ComponentProps<"div">, "children">;
+
+const Overlay = ({ className, onMouseDown, ...props }: ModalOverlayProps) => {
+  const { phase, dismissOnOverlay, setOpen } = useModalContext("Overlay");
+  return (
+    <div
+      aria-hidden="true"
+      data-state={phase}
+      onMouseDown={(event) => {
+        onMouseDown?.(event);
+        const dismiss = dismissOnOverlay && !event.defaultPrevented;
+        event.preventDefault();
+        if (dismiss) {
+          setOpen(false);
+        }
+      }}
+      className={cn(
+        "fixed inset-0 z-overlay bg-overlay transition-opacity duration-normal ease-enter",
+        "data-[state=entering]:opacity-0 data-[state=exiting]:opacity-0 data-[state=exiting]:duration-fast data-[state=exiting]:ease-exit",
+        className,
+      )}
+      {...props}
+    />
+  );
+};
+
 /* --------------------------------- Content -------------------------------- */
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-type Phase = "entering" | "open" | "exiting";
-
 export type ModalContentProps = Omit<ComponentProps<"div">, "role"> & {
   role?: "alertdialog" | "dialog";
   size?: "sm" | "md";
-  dismissOnOverlay?: boolean;
   initialFocus?: RefObject<HTMLElement | null>;
 };
+
+function findBodyChild(element: HTMLElement | null) {
+  let node = element;
+  while (node && node.parentElement !== document.body) {
+    node = node.parentElement;
+  }
+  return node;
+}
 
 const Content = ({
   role = "alertdialog",
   size = "md",
-  dismissOnOverlay = false,
   initialFocus,
   className,
   children,
   onKeyDown,
+  onTransitionEnd,
   ...props
 }: ModalContentProps) => {
-  const { open, setOpen, titleId, descriptionId } = useModalContext("Content");
-  const [present, setPresent] = useState(open);
-  const [entered, setEntered] = useState(false);
+  const { open, setOpen, phase, finishExit, titleId, descriptionId } =
+    useModalContext("Content");
   const surfaceRef = useRef<HTMLDivElement>(null);
-  const portalRef = useRef<HTMLDivElement>(null);
-
-  if (open && !present) {
-    setPresent(true);
-  }
-  const phase: Phase = !open ? "exiting" : entered ? "open" : "entering";
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    const frame = requestAnimationFrame(() => setEntered(true));
-    return () => cancelAnimationFrame(frame);
-  }, [open]);
+  const closeRef = useRef(() => setOpen(false));
+  useLayoutEffect(() => {
+    closeRef.current = () => setOpen(false);
+  });
 
   useLayoutEffect(() => {
-    if (open || !present) {
+    if (open) {
       return;
     }
     const surface = surfaceRef.current;
@@ -137,34 +204,30 @@ const Content = ({
       ? parseFloat(getComputedStyle(surface).transitionDuration)
       : 0;
     if (!duration) {
-      setPresent(false);
-      setEntered(false);
+      finishExit();
     }
-  }, [open, present]);
-
-  const handleTransitionEnd = () => {
-    if (!open) {
-      setPresent(false);
-      setEntered(false);
-    }
-  };
+  }, [open, finishExit]);
 
   useLayoutEffect(() => {
-    if (!present) {
-      return;
-    }
     const returnFocus = document.activeElement as HTMLElement | null;
 
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
 
-    // 포털 컨테이너(body의 직계 자식)만 남기고 나머지 body 자식을 inert로 만든다.
-    const portal = portalRef.current;
+    const portal = findBodyChild(surfaceRef.current);
     const siblings = Array.from(document.body.children).filter(
       (el): el is HTMLElement =>
         el instanceof HTMLElement && el !== portal && !el.inert,
     );
     siblings.forEach((el) => (el.inert = true));
+
+    const handleEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        event.preventDefault();
+        closeRef.current();
+      }
+    };
+    document.addEventListener("keydown", handleEscape);
 
     const surface = surfaceRef.current;
     const target =
@@ -174,24 +237,18 @@ const Content = ({
     target?.focus();
 
     return () => {
+      document.removeEventListener("keydown", handleEscape);
       document.body.style.overflow = overflow;
       siblings.forEach((el) => (el.inert = false));
       if (returnFocus && document.contains(returnFocus)) {
         returnFocus.focus();
       }
     };
-  }, [present, initialFocus]);
-
-  const close = () => setOpen(false);
+  }, [initialFocus]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) {
-      return;
-    }
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      close();
       return;
     }
     if (event.key !== "Tab") {
@@ -215,54 +272,34 @@ const Content = ({
     }
   };
 
-  const handleOverlayMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    if (dismissOnOverlay && event.target === event.currentTarget) {
-      close();
-    }
-  };
-
-  if (!present) {
-    return null;
-  }
-
-  return createPortal(
-    <div ref={portalRef}>
+  return (
+    <div className="pointer-events-none fixed inset-0 z-modal grid place-items-center px-16">
       <div
-        aria-hidden="true"
+        ref={surfaceRef}
+        role={role}
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        tabIndex={-1}
         data-state={phase}
-        className="fixed inset-0 z-overlay bg-overlay transition-opacity duration-normal ease-enter data-[state=entering]:opacity-0 data-[state=exiting]:opacity-0 data-[state=exiting]:duration-fast data-[state=exiting]:ease-exit"
-      />
-      <div
-        className="fixed inset-0 z-modal grid place-items-center px-16"
-        onMouseDown={handleOverlayMouseDown}
+        onKeyDown={handleKeyDown}
+        onTransitionEnd={(event) => {
+          onTransitionEnd?.(event);
+          if (event.target === event.currentTarget && !open) {
+            finishExit();
+          }
+        }}
+        className={cn(
+          "pointer-events-auto w-full rounded-xl bg-elevated p-24 shadow-elevation-3 outline-none",
+          "transition duration-normal ease-enter data-[state=entering]:scale-96 data-[state=entering]:opacity-0 data-[state=exiting]:opacity-0 data-[state=exiting]:duration-fast data-[state=exiting]:ease-exit motion-reduce:data-[state=entering]:scale-100",
+          size === "sm" ? "max-w-xs" : "max-w-sm",
+          className,
+        )}
+        {...props}
       >
-        <div
-          ref={surfaceRef}
-          role={role}
-          aria-modal="true"
-          aria-labelledby={titleId}
-          aria-describedby={descriptionId}
-          tabIndex={-1}
-          data-state={phase}
-          onKeyDown={handleKeyDown}
-          onTransitionEnd={(event) => {
-            if (event.target === event.currentTarget) {
-              handleTransitionEnd();
-            }
-          }}
-          className={cn(
-            "w-full rounded-xl bg-elevated p-24 shadow-elevation-3 outline-none",
-            "transition duration-normal ease-enter data-[state=entering]:scale-96 data-[state=entering]:opacity-0 data-[state=exiting]:opacity-0 data-[state=exiting]:duration-fast data-[state=exiting]:ease-exit motion-reduce:data-[state=entering]:scale-100",
-            size === "sm" ? "max-w-xs" : "max-w-sm",
-            className,
-          )}
-          {...props}
-        >
-          {children}
-        </div>
+        {children}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 };
 
@@ -284,26 +321,21 @@ const Description = ({ className, ...props }: ComponentProps<"p">) => {
   return (
     <p
       id={descriptionId}
-      className={cn("mt-8 text-body-l text-secondary", className)}
+      className={cn("text-body-l text-secondary", className)}
       {...props}
     />
   );
 };
 
-/* --------------------------------- Actions -------------------------------- */
-
-export type ModalActionsProps = Omit<ComponentProps<"div">, "children"> & {
-  children: ReactElement | [ReactElement, ReactElement];
+const Modal = {
+  Root,
+  Trigger,
+  Portal,
+  Overlay,
+  Content,
+  Title,
+  Description,
+  Close,
 };
-
-const Actions = ({ className, children, ...props }: ModalActionsProps) => {
-  return (
-    <div className={cn("mt-24 flex gap-8 *:flex-1", className)} {...props}>
-      {children}
-    </div>
-  );
-};
-
-const Modal = { Root, Trigger, Close, Content, Title, Description, Actions };
 
 export default Modal;

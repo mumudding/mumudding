@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "role=alertdialog, 포털, 배경 스크롤 잠금, 포커스 트랩, Esc로 닫힘, 닫히면 트리거로 포커스 복귀. 바깥 클릭 닫힘은 dismissOnOverlay(기본 false).",
+          "헤드리스 컴파운드: Root/Trigger/Portal/Overlay/Content/Title/Description/Close. 부품은 열림 상태, 포털, 포커스 트랩, 첫 포커스, 포커스 복귀, Esc, 배경 스크롤 잠금, role·aria 연결을 맡고, 내용 구성과 버튼 배치는 사용처가 정한다. 바깥 클릭 닫힘은 Root의 dismissOnOverlay(기본 false).",
       },
     },
   },
@@ -28,22 +28,23 @@ export const Alert: Story = {
       <Modal.Trigger>
         <Button type="button">확인형 열기</Button>
       </Modal.Trigger>
-      <Modal.Content size="sm">
-        <Modal.Title>저장할 수 없어요</Modal.Title>
-        <Modal.Description>잠시 후 다시 시도해 주세요.</Modal.Description>
-        <Modal.Actions>
+      <Modal.Portal>
+        <Modal.Overlay />
+        <Modal.Content size="sm" className="flex flex-col gap-8">
+          <Modal.Title>저장할 수 없어요</Modal.Title>
+          <Modal.Description>잠시 후 다시 시도해 주세요.</Modal.Description>
           <Modal.Close>
-            <Button type="button" size="lg">
+            <Button type="button" size="lg" fullWidth className="mt-16">
               확인
             </Button>
           </Modal.Close>
-        </Modal.Actions>
-      </Modal.Content>
+        </Modal.Content>
+      </Modal.Portal>
     </Modal.Root>
   ),
 };
 
-/** 선택형(파괴적): 첫 포커스는 안전한 쪽(initialFocus). */
+/** 선택형(파괴적): 첫 포커스는 안전한 쪽(initialFocus). 버튼은 사용처가 1:1로 배치한다. */
 export const ConfirmDestructive: Story = {
   args: { children: null },
   render: function Render() {
@@ -57,33 +58,41 @@ export const ConfirmDestructive: Story = {
               선택형 열기
             </Button>
           </Modal.Trigger>
-          <Modal.Content initialFocus={keepRef}>
-            <Modal.Title>작성한 내용이 사라져요</Modal.Title>
-            <Modal.Description>정말 나갈까요?</Modal.Description>
-            <Modal.Actions>
-              <Modal.Close>
-                <Button
-                  ref={keepRef}
-                  type="button"
-                  size="lg"
-                  variant="secondary"
-                  onClick={() => setResult("계속 작성")}
-                >
-                  계속 작성
-                </Button>
-              </Modal.Close>
-              <Modal.Close>
-                <Button
-                  type="button"
-                  size="lg"
-                  variant="danger"
-                  onClick={() => setResult("나가기")}
-                >
-                  나가기
-                </Button>
-              </Modal.Close>
-            </Modal.Actions>
-          </Modal.Content>
+          <Modal.Portal>
+            <Modal.Overlay />
+            <Modal.Content
+              initialFocus={keepRef}
+              className="flex flex-col gap-8"
+            >
+              <Modal.Title>작성한 내용이 사라져요</Modal.Title>
+              <Modal.Description>정말 나갈까요?</Modal.Description>
+              <div className="mt-16 flex gap-8">
+                <Modal.Close>
+                  <Button
+                    ref={keepRef}
+                    type="button"
+                    size="lg"
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={() => setResult("계속 작성")}
+                  >
+                    계속 작성
+                  </Button>
+                </Modal.Close>
+                <Modal.Close>
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="danger"
+                    className="flex-1"
+                    onClick={() => setResult("나가기")}
+                  >
+                    나가기
+                  </Button>
+                </Modal.Close>
+              </div>
+            </Modal.Content>
+          </Modal.Portal>
         </Modal.Root>
         <p className="text-caption text-tertiary">
           마지막 선택: {result || "없음"}
@@ -96,23 +105,21 @@ export const ConfirmDestructive: Story = {
 export const DismissOnOverlay: Story = {
   args: { children: null },
   render: () => (
-    <Modal.Root>
+    <Modal.Root dismissOnOverlay>
       <Modal.Trigger>
         <Button type="button" variant="secondary">
           바깥 클릭으로 닫히는 모달
         </Button>
       </Modal.Trigger>
-      <Modal.Content size="sm" dismissOnOverlay>
-        <Modal.Title>바깥을 눌러 닫을 수 있어요</Modal.Title>
-        <Modal.Description>dismissOnOverlay를 켠 예시예요.</Modal.Description>
-        <Modal.Actions>
-          <Modal.Close>
-            <Button type="button" size="lg">
-              닫기
-            </Button>
-          </Modal.Close>
-        </Modal.Actions>
-      </Modal.Content>
+      <Modal.Portal>
+        <Modal.Overlay />
+        <Modal.Content size="sm" className="flex flex-col gap-8">
+          <Modal.Title>바깥을 눌러 닫을 수 있어요</Modal.Title>
+          <Modal.Description>
+            Root에 dismissOnOverlay를 켠 예시예요.
+          </Modal.Description>
+        </Modal.Content>
+      </Modal.Portal>
     </Modal.Root>
   ),
 };

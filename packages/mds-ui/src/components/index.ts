@@ -28,7 +28,7 @@ export type {
   UseCarouselOptions,
 } from "./carousel/use-carousel";
 export { useCarousel } from "./carousel/use-carousel";
-export type { CheckboxAppearance, CheckboxProps } from "./checkbox/checkbox";
+export type { CheckboxProps } from "./checkbox/checkbox";
 export { default as Checkbox } from "./checkbox/checkbox";
 export type { EmptyStateProps } from "./empty-state/empty-state";
 export { default as EmptyState } from "./empty-state/empty-state";
@@ -39,8 +39,9 @@ export type {
 } from "./icon-button/icon-button";
 export { default as IconButton } from "./icon-button/icon-button";
 export type {
-  ModalActionsProps,
   ModalContentProps,
+  ModalOverlayProps,
+  ModalPortalProps,
   ModalRootProps,
 } from "./modal/modal";
 export { default as Modal } from "./modal/modal";

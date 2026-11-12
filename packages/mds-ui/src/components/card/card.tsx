@@ -1,5 +1,6 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, Ref } from "react";
 
+import { mergeRefs } from "../../lib/merge-refs";
 import { Slot } from "../../lib/slot";
 import { cn } from "../../lib/utils";
 
@@ -17,13 +18,13 @@ export type CardProps =
       Omit<ComponentProps<"div">, "ref"> & {
         as?: CardElement;
         asChild?: false;
-        ref?: ComponentProps<"div">["ref"];
+        ref?: Ref<HTMLElement>;
       })
   | (CardOwnProps &
       Omit<ComponentProps<"div">, "ref"> & {
         as?: never;
         asChild: true;
-        ref?: ComponentProps<"div">["ref"];
+        ref?: Ref<HTMLElement>;
       });
 
 const paddingClass: Record<CardPadding, string> = {
@@ -37,6 +38,7 @@ const Card = ({
   elevation = 1,
   padding = "md",
   className,
+  ref,
   ...props
 }: CardProps) => {
   const classes = cn(
@@ -47,11 +49,11 @@ const Card = ({
   );
 
   if (asChild) {
-    return <Slot className={classes} {...props} />;
+    return <Slot ref={ref} className={classes} {...props} />;
   }
 
   const Component = as;
-  return <Component className={classes} {...props} />;
+  return <Component ref={mergeRefs(ref)} className={classes} {...props} />;
 };
 
 export default Card;
