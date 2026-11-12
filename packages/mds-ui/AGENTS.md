@@ -6,9 +6,23 @@
 
 ## 현재 구현
 
-- `@mds/ui`는 Button과 cn을 공개한다. Button 구현은 default export, barrel에서 named export한다. UI에서 쓴 Tailwind 클래스는 두 앱의 글로벌 CSS가 `@source "../../node_modules/@mds/ui/src"`로 스캔해 생성한다(Tailwind 공식 문서의 외부 라이브러리 등록 방식). `src` 폴더 위치를 바꾸면 두 앱의 이 경로도 고친다. Compound/Context/공통 훅/별도 CSS는 없다.
-- Button은 ButtonHTMLAttributes와 children, 선택적 primary/secondary variant를 받는다. variant는 `_variant`로 버려지고 네이티브 button만 렌더한다. variant 스타일/로딩 처리가 이미 있는 것으로 가정하지 않는다.
-- UI는 token 패키지에 의존하지 않는다. 클래스 조합에는 clsx + tailwind-merge 기반 cn이 있고, 토큰 클래스 이름(타이포·safe-bottom·duration·ease·z)을 등록해 두었다. 토큰 이름을 바꾸거나 추가하면 이 목록도 함께 고친다.
+- `@mds/ui`는 도메인을 모르는 부품 12개와 `cn`, `useCarousel`을 공개한다. 부품마다 파일 하나에 default export하고 barrel(`src/components/index.ts`)에서 named export와 Props 타입을 함께 내보낸다.
+
+  | 방식                  | 부품                                                                                                                                                                                        |
+  | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | props                 | Button, IconButton, Badge, Checkbox, TextArea, Skeleton, Card, EmptyState                                                                                                                   |
+  | compound(`Root`·부품) | Tabs(Root/List/Trigger/Content), Accordion(Root/Item/Trigger/Content), Modal(Root/Trigger/Portal/Overlay/Content/Title/Description/Close, 헤드리스), Carousel(Root/Viewport/Item, 헤드리스) |
+
+- 상태 있는 부품은 제어·비제어를 모두 받는다(`value/defaultValue/onValueChange`, `open/defaultOpen/onOpenChange`, `checked/defaultChecked/onCheckedChange`). compound 하위 부품을 Root 밖에서 쓰면 오류를 던진다.
+- Modal은 열림 상태·포털·포커스 트랩·첫 포커스·포커스 복귀·Esc·배경 스크롤 잠금·role/aria 연결만 맡고, Overlay와 Content는 토큰 기반 표면 스타일(dim, radius, 패딩, 그림자)만 가진다. 내용 구성과 버튼 배치는 사용처가 정한다. 바깥 클릭 닫힘은 `Root`의 `dismissOnOverlay`(기본 false).
+- Checkbox는 기본형만 제공한다. 테두리 선택 행 같은 화면 전용 모양은 사용처에서 className으로 입힌다.
+- ref는 React 19 방식(`ref` prop)으로 받는다. `asChild`(내부 `Slot`)로 소비자의 요소(예: Link)에 Button·Card 스타일을 입히고, Modal.Trigger·Close도 같은 방식으로 자식 요소에 동작을 붙인다.
+- 스타일은 Semantic 토큰 클래스만 쓴다. 스펙 치수가 spacing 토큰에 없으면 패딩·행간 조합 등 가장 가까운 토큰 값으로 맞춘다. 포커스 링·눌림 효과 같은 공통 클래스는 `src/lib/styles.ts`에 있다.
+- 허용되지 않는 변형 조합은 타입으로 막는다(예: Badge `tone="highlight"`는 `variant="solid"`만, solid에는 점 없음, IconButton은 `aria-label` 필수).
+- UI에서 쓴 Tailwind 클래스는 두 앱의 글로벌 CSS가 `@source "../../node_modules/@mds/ui/src"`로 스캔해 생성한다(Tailwind 공식 문서의 외부 라이브러리 등록 방식). `src` 폴더 위치를 바꾸면 두 앱의 이 경로도 고친다. 패키지 자체 CSS는 없다.
+- 클래스 조합에는 clsx + tailwind-merge 기반 cn이 있고, 토큰 클래스 이름(타이포·safe-bottom·duration·ease·z)을 등록해 두었다. 토큰 이름을 바꾸거나 추가하면 이 목록도 함께 고친다.
+- ESLint `no-restricted-imports`로 앱 코드(`@/…`, `@mumudding/client|admin`), 라우터, 데이터 패칭 import를 막는다.
+- Storybook은 이 패키지에만 있다. 스토리는 부품 옆 `*.stories.tsx`, 스토리 전용 아이콘은 `src/stories/`에 두며, `.storybook/preview.css`가 두 앱과 같은 순서로 토큰을 적용한다. `pnpm --filter @mds/ui storybook`(개발 서버), `pnpm --filter @mds/ui build-storybook`(정적 빌드 `storybook-static/`, Git 제외).
 
 ## 컴포넌트와 Props
 
@@ -21,7 +35,7 @@
 
 ## Compound는 필요한 경우만
 
-현재 Compound 패턴은 없다. Props/children 합성보다 유리한 실제 슬롯/공유 상태가 있을 때만 도입한다. 부모·자식 조합 계약, Provider 밖 사용과 잘못된 자식 구성의 실패 방식, Context 구독 범위를 정한다. 트리 재귀 렌더링은 별도 책임이며 Compound 때문에 반드시 필요한 것이 아니다. children 복제나 숨은 Context를 무조건 도입하지 않는다.
+Compound는 구조와 공유 상태가 있는 Tabs·Accordion·Modal·Carousel에만 쓴다. Props/children 합성보다 유리한 실제 슬롯/공유 상태가 있을 때만 도입한다. 부모·자식 조합 계약, Provider 밖 사용과 잘못된 자식 구성의 실패 방식, Context 구독 범위를 정한다. 트리 재귀 렌더링은 별도 책임이며 Compound 때문에 반드시 필요한 것이 아니다. children 복제나 숨은 Context를 무조건 도입하지 않는다.
 
 ## 접근성과 상태
 
@@ -35,4 +49,4 @@
 
 ## 검증
 
-정적 검사 명령·자체 script 공백·공개 API 변경의 앱 검증 범위는 [검증 절차](../../rules/verification.md)를 따른다. variant·상태·키보드·폼 동작은 실제 UI에서 검증하고 타입 검사와 구분한다. 현재 Button의 variant 미구현은 향후 개선 대상이며 규칙 충족 상태로 보고하지 않는다.
+정적 검사 명령·공개 API 변경의 앱 검증 범위는 [검증 절차](../../rules/verification.md)를 따른다. variant·상태·키보드·폼 동작은 Storybook에서 실제로 조작해 검증하고 타입 검사와 구분한다. Tabs(←/→·Home/End, roving tabindex), Accordion(aria-expanded·region, 열림·닫힘 높이 전환, 닫힌 패널 inert), Modal(첫 포커스·포커스 트랩·Esc·포커스 복귀·스크롤 잠금·inert), Checkbox(Space·label 클릭)는 바꿀 때 다시 확인한다.

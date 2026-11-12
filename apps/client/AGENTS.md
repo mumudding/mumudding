@@ -10,7 +10,17 @@
 - `src/main.tsx`는 폰트·글로벌 CSS를 불러오고 StrictMode → QueryClientProvider → BrowserRouter → App을 조립한다. Devtools는 본문 밖에서 개발 환경에만 표시한다. `src/apps/App.tsx`는 `.app-layout` 안에 본문용 main을 둔다. 현재 화면 콘텐츠와 라우트는 없으며, BrowserRouter 존재를 라우트 구현 완료로 해석하지 않는다.
 - `src/shared/apis/query-client.ts`에 안정적인 QueryClient 인스턴스가 있다. 실제 요청/query key/mutation/폼/공통 훅/에러 경계는 아직 없다. 새 기능이 생기면 관련 코드 가까이 배치하고 모든 레이어를 먼저 만들지 않는다.
 - 서버 상태 정책은 현재 위치인 `src/shared/apis/`에서 관리한다. `src/apis/`로 바꾸기 위해 이동하지 않는다. 세부 배치와 조건부 Query 선택은 API 문서를 따른다.
-- `src/lib/utils.ts`는 UI 패키지의 cn을 재-export한다. 같은 클래스 결합 함수를 새로 구현하지 않는다.
+- 클래스 결합은 `@mds/ui`의 cn을 쓴다. 같은 클래스 결합 함수를 새로 구현하지 않는다.
+- 화면 코드는 계층으로 나눈다. 의존 방향은 `pages → shared(components·utils·types) → @mds/ui → @mds/token`이며, `eslint.config.js`의 `no-restricted-imports`가 역방향 import와 페이지 간 import를 막는다.
+
+  | 위치                                 | 담는 것                                                                                                                                                                                                                                                      |
+  | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | `src/shared/types`                   | 화면용 도메인 모델(Corner, MenuOfDay, OperatingStatus 등). API 응답 형태가 아니며 변환은 데이터 계층에서 한다                                                                                                                                                |
+  | `src/shared/utils`                   | 운영 상태·정렬·기본 끼니·시간/날짜 포맷·원본 식단 파싱·상태→뱃지 표시값(`getStatusBadge`) 같은 순수 함수. 현재 시각은 인자로 받고 React·컴포넌트를 import하지 않는다                                                                                         |
+  | `src/shared/components`              | 2개 이상 페이지에서 쓰는 화면 조각(preview-card, menu-card, info-card, week-nav 등). 이름은 역할 기준이며 도메인 단어(restaurant, meal, corner 등)를 쓰지 않는다. 데이터 패칭·전역 상태·라우팅·현재 시각 읽기를 하지 않고, 계산된 값과 콜백을 props로 받는다 |
+  | `src/pages/{page}` (+ `/components`) | 그 페이지 전용 조합. 다른 페이지를 import하지 않는다                                                                                                                                                                                                         |
+
+- 디자인 시스템 부품을 감싸는 래퍼 컴포넌트를 만들지 않는다. 사용처에서 `@mds/ui`를 직접 쓰고, 도메인 값 → 부품 props 매핑이 반복되면 `shared/utils`의 순수 함수로 둔다(예: `getStatusBadge(status)` → `{ tone, label, dot }`).
 - 글로벌 CSS는 `tailwindcss` 다음에 `@mds/token/theme.css`와 `@mds/token/base.css`를 import한다. Tailwind 기본 색·spacing 등은 비어 있으며 Semantic 토큰 클래스만 생성된다. font-sans는 Pretendard Variable 우선이며 `src/main.tsx`에서 `pretendard` 가변 폰트 dynamic subset을 불러온다. 없는 토큰/폰트가 연결됐다고 가정하지 않는다.
 - 글로벌 CSS는 `@source "../../node_modules/@mds/ui/src"`로 공유 UI 클래스도 탐지한다. `.app-layout`은 좌우 safe-area를 처리한다. 내부 일반 콘텐츠는 이를 중복 적용하지 않고, 화면에 고정되는 헤더·하단 바는 자체 safe-area 처리를 확인한다.
 

@@ -22,6 +22,7 @@
 
   --navy-50: #f2f7fe;
   --navy-500: #4d7fcf;
+  --navy-700: #1e52a2;
   --navy-800: #0b3c86;
   --navy-900: #002968;
   --navy-950: #001844;
@@ -36,7 +37,9 @@
   --success-700: #046e30;
 
   --danger-50: #fef2f1;
+  --danger-500: #e8605b;
   --danger-700: #963633;
+  --danger-800: #7c2524;
 }
 
 @theme {
@@ -57,12 +60,27 @@
   --background-color-highlight: var(--navy-50);
   --background-color-highlight-strong: var(--navy-800);
   --background-color-action-primary: var(--navy-800);
+  --background-color-action-primary-hover: var(--navy-700);
+  --background-color-action-primary-pressed: var(--navy-900);
+  --background-color-action-primary-disabled: var(--gray-100);
   --background-color-action-secondary: var(--gray-0);
+  --background-color-action-secondary-hover: var(--gray-50);
+  --background-color-action-secondary-pressed: var(--gray-100);
+  --background-color-action-ghost: transparent;
+  --background-color-action-ghost-hover: var(--gray-50);
+  --background-color-action-ghost-pressed: var(--gray-100);
   --background-color-action-neutral: var(--gray-100);
+  --background-color-action-neutral-hover: var(--gray-200);
+  --background-color-action-neutral-pressed: var(--gray-300);
   --background-color-action-danger: var(--danger-700);
+  --background-color-action-danger-hover: var(--danger-800);
+  --background-color-action-danger-pressed: var(--danger-800);
   --background-color-status-success: var(--success-50);
   --background-color-status-info: var(--sky-50);
   --background-color-status-danger: var(--danger-50);
+  --background-color-status-success-emphasis: var(--success-700);
+  --background-color-status-info-emphasis: var(--sky-700);
+  --background-color-status-danger-emphasis: var(--danger-700);
 
   /* ---------- text, fg (text-*) ---------- */
   --text-color-primary: var(--gray-900);
@@ -71,10 +89,13 @@
   --text-color-inverse: var(--gray-0);
   --text-color-brand: var(--navy-900);
   --text-color-link: var(--sky-600);
+  --text-color-disabled: var(--gray-500);
   --text-color-action-primary: var(--gray-0);
   --text-color-action-secondary: var(--navy-900);
   --text-color-action-neutral: var(--gray-700);
   --text-color-action-danger: var(--gray-0);
+  --text-color-action-ghost: var(--navy-900);
+  --text-color-action-disabled: var(--gray-500);
   --text-color-status-success: var(--success-700);
   --text-color-status-info: var(--sky-700);
   --text-color-status-danger: var(--danger-700);
@@ -88,7 +109,12 @@
   --border-color-focus: var(--sky-500);
   --border-color-action-secondary: var(--gray-300);
   --border-color-status-success: var(--success-500);
+  --border-color-status-info: var(--sky-500);
+  --border-color-status-danger: var(--danger-500);
 
   /* 포커스 링은 outline으로 그린다. 값은 border.focus를 그대로 참조한다 (outline-focus). */
   --outline-color-focus: var(--border-color-focus);
+
+  /* 체크박스 등 네이티브 컨트롤의 강조색은 action.primary를 그대로 참조한다 (accent-action-primary). */
+  --accent-color-action-primary: var(--background-color-action-primary);
 }

@@ -1,0 +1,6 @@
+/* 두 앱의 글로벌 CSS와 같은 순서로 토큰을 적용한다. */
+@import "tailwindcss";
+@import "@mds/token/theme.css";
+@import "@mds/token/base.css";
+
+@source "../src";

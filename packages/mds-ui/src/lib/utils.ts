@@ -25,10 +25,10 @@ const twMerge = extendTailwindMerge({
         "caption",
       ],
       spacing: ["safe-bottom"],
-      ease: ["enter", "standard"],
+      ease: ["enter", "standard", "exit"],
     },
     classGroups: {
-      duration: [{ duration: ["slow", "normal"] }],
+      duration: [{ duration: ["slow", "normal", "fast"] }],
       z: [{ z: ["sticky", "overlay", "modal"] }],
     },
   },

@@ -32,6 +32,6 @@
 ## 디자인 시스템 경계
 
 - token은 Tailwind v4 테마 CSS(`@mds/token/theme.css`)와 문서 기본 규칙 CSS(`@mds/token/base.css`)만 제공하며 React·DOM·앱 설정을 사용하지 않는다. 이런 독립성을 유지하고 UI나 앱을 역참조하지 않는다.
-- UI가 token을 실제로 사용하게 되면 `@mds/token` 직접 의존성과 공개 import를 추가한다. 현재 UI → token 관계는 없으므로 이미 연결됐다고 가정하지 않는다.
+- UI는 Storybook에 토큰 스타일을 적용하기 위해서만 `@mds/token`을 devDependency로 둔다. 부품 코드의 런타임 import는 없고, 클래스 이름으로만 토큰을 쓴다. 런타임에 token을 import하게 되면 dependencies로 옮기고 공개 import 경로를 정한다.
 - UI에는 앱의 대학/식단 비즈니스 로직, 인증 상태, 서버 환경/DB 코드를 넣지 않는다. 공개 컴포넌트/유틸 타입 변경은 client/admin 영향으로 검토한다. 구체적인 React 구현 규칙은 [UI 하네스](mds-ui/AGENTS.md)의 책임이다.
 - TS 소스 export는 Vite 소비에는 맞지만 Node 배포 호환성까지 증명하지 않는다. 서버에서 공통 런타임 코드를 소비하게 되면 Node가 실행할 JS와 타입 진입점, ESM 확장자, 빌드 순서를 먼저 검증한다. 무조건 모든 패키지에 dist 빌드를 추가하지 않는다.
