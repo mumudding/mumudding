@@ -1,40 +1,28 @@
 import cors from "cors";
 import express from "express";
 
+import { env } from "./config/env.js";
 import { db } from "./db/client.js";
 import { universities } from "./db/schema.js";
+import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { adminRouter } from "./routes/admin/index.js";
 
 export const app = express();
 
+app.use(cors({ origin: env.CORS_ORIGINS }));
 app.use(express.json());
-
-app.use(
-  (
-    error: Error,
-    _req: express.Request,
-    res: express.Response,
-    _next: express.NextFunction,
-  ) => {
-    console.error(error);
-    res.status(500).json({
-      message: "Internal server error",
-    });
-  },
-  cors({
-    origin: ["http://localhost:5173"],
-  }),
-);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.get("/api/universities", async (_req, res, next) => {
-  try {
-    const result = await db.select().from(universities);
-
-    res.json(result);
-  } catch (error) {
-    next(error);
-  }
+app.get("/api/universities", async (_req, res) => {
+  res.json(await db.select().from(universities));
 });
+
+if (env.ADMIN_API_ENABLED) {
+  app.use("/api/admin", adminRouter);
+}
+
+app.use(notFoundHandler);
+app.use(errorHandler);
