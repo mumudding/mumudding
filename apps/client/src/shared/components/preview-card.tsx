@@ -16,7 +16,6 @@ export interface PreviewCardProps {
   status: OperatingStatus;
   menu: Pick<MenuOfDay, "main" | "caption">;
   price?: string;
-  isSample?: boolean;
   onSelect: () => void;
 }
 
@@ -27,7 +26,6 @@ const PreviewCard = ({
   status,
   menu,
   price,
-  isSample = false,
   onSelect,
 }: PreviewCardProps) => {
   const ended = status?.kind === "closed";
@@ -38,28 +36,21 @@ const PreviewCard = ({
       asChild
       elevation={ended ? 0 : 1}
       className={cn(
-        "flex w-full cursor-pointer flex-col gap-4 border text-left",
+        "flex min-h-card-h w-full cursor-pointer flex-col gap-4 border text-left",
         ended ? "border-default bg-transparent" : "border-transparent",
       )}
     >
       <button type="button" onClick={onSelect}>
         <span className="flex items-center justify-between gap-8">
           <span className="text-label-m text-secondary">{title}</span>
-          <span className="flex items-center gap-4">
-            {isSample && (
-              <Badge variant="outline" tone="neutral">
-                예시 데이터
-              </Badge>
-            )}
-            {statusBadge && (
-              <Badge tone={statusBadge.tone} dot={statusBadge.dot}>
-                {statusBadge.label}
-              </Badge>
-            )}
-          </span>
+          {statusBadge && (
+            <Badge tone={statusBadge.tone} dot={statusBadge.dot}>
+              {statusBadge.label}
+            </Badge>
+          )}
         </span>
         <span className="flex items-center gap-4 text-caption text-tertiary">
-          <MealIcon meal={meal} className="size-16" />
+          <MealIcon meal={meal} className="size-icon-sm" />
           {MEAL_LABEL[meal]}
           {hoursLabel && <span className="tabular-nums">· {hoursLabel}</span>}
         </span>

@@ -1,4 +1,5 @@
 import { Badge, Card, cn } from "@mds/ui";
+import type { Ref } from "react";
 
 import type { FixedMenuItem, OperatingStatus } from "@/shared/types/domain";
 import { getStatusBadge } from "@/shared/utils";
@@ -19,13 +20,23 @@ export interface InfoCardProps {
   sections: InfoCardSection[];
   sharedHoursLabel?: string;
   headingId?: string;
+  ref?: Ref<HTMLElement>;
 }
 
 const UNKNOWN = "정보 없음";
 
-const InfoCard = ({ sections, sharedHoursLabel, headingId }: InfoCardProps) => {
+const InfoCard = ({
+  sections,
+  sharedHoursLabel,
+  headingId,
+  ref,
+}: InfoCardProps) => {
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-8">
+    <section
+      ref={ref}
+      aria-labelledby={headingId}
+      className="flex scroll-mt-sticky-offset flex-col gap-8"
+    >
       <h2 id={headingId} className="text-heading text-primary">
         식당 정보
       </h2>
@@ -67,13 +78,13 @@ const InfoCard = ({ sections, sharedHoursLabel, headingId }: InfoCardProps) => {
                   </Badge>
                 )}
               </div>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-16 gap-y-4 text-body-s">
+              <dl className="flex flex-col gap-4 text-body-s">
                 {rows.map(([label, value]) => (
-                  <div key={label} className="contents">
-                    <dt className="text-caption text-tertiary">{label}</dt>
+                  <div key={label} className="flex gap-8">
+                    <dt className="w-label shrink-0 text-tertiary">{label}</dt>
                     <dd
                       className={cn(
-                        "tabular-nums",
+                        "min-w-0 tabular-nums",
                         value ? "text-primary" : "text-tertiary",
                       )}
                     >
