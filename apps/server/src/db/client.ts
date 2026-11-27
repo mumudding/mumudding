@@ -8,4 +8,8 @@ const pool = new Pool({
   max: 10,
 });
 
+pool.on("error", (error) => {
+  console.error("Idle PostgreSQL client error", error);
+});
+
 export const db = drizzle({ client: pool });

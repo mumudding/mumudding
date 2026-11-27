@@ -4,10 +4,10 @@
 
 [루트 목차](../../../../AGENTS.md) → [서버](../../AGENTS.md) → [HTTP 기준](../AGENTS.md)를 읽은 뒤 적용한다. `db/**`뿐 아니라 다른 위치의 쿼리, `drizzle.config.ts`, `drizzle/**` 변경에도 적용한다.
 
-- `client.ts`는 `pg.Pool(max: 10)` 하나와 Drizzle 객체를 모듈 단위로 생성한다.
+- `client.ts`는 `pg.Pool(max: 10)` 하나와 Drizzle 객체를 모듈 단위로 생성한다. Pool `error` 리스너가 쉬는 연결의 오류를 로그로 남긴다.
 - `schema.ts`의 테이블은 universities, restaurants, corners, corner_items, daily_menus, holidays, feedbacks다. enum은 `meal_type`, `menu_type`(daily/fixed)이다.
 - 무결성은 DB 제약으로 보호한다. 식당 code와 (대학, 이름)은 unique, daily_menus의 (코너, 날짜)도 unique다. corners에는 운영 시간 check, 피드백에는 선택지 1개 이상 check가 있다. FK는 restrict이거나, 코너 삭제 시 품목·메뉴가 cascade로 삭제된다.
-- `queries/`는 도메인별 조회 모듈이다: `restaurants.ts`(식당·코너·품목, `toCornerResponse`), `menus.ts`(주 범위 메뉴, `toMenuResponse`), `calendar.ts`(휴무일). 조회는 필요한 범위로 batch 조회해 N+1을 피한다.
+- `queries/`는 도메인별 조회 모듈이다: `restaurants.ts`(식당·코너·품목, `toCornerResponse`), `menus.ts`(주 범위 메뉴, `toMenuResponse`), `calendar.ts`(휴무일), `feedbacks.ts`(건의 insert). 조회는 필요한 범위로 batch 조회해 N+1을 피한다.
 - `seed.ts`(`db:seed`)는 대학·식당·코너·고정 품목을 하나의 트랜잭션으로 upsert하며, 여러 번 실행해도 결과가 같다. 날짜별 메뉴는 넣지 않는다. 실행 후 `finally`에서 직접 Pool을 닫는다.
 - 마이그레이션은 `drizzle/0000_*`, `0001_*`과 snapshot/journal이 있다. 실제 DB 적용 여부는 파일만으로 알 수 없다.
 
@@ -15,7 +15,7 @@
 
 - 환경 값 검증은 `config/env.ts`, 연결 생성은 `db/client.ts`, HTTP 상태 변환은 HTTP 경계가 맡는다. DB 함수는 req/res를 받지 않는다.
 - 기존 Pool/Drizzle 객체를 재사용한다. 요청마다 Pool을 만들면 동시 요청 시 연결 한도를 소모한다. max 값은 배포 인스턴스 수와 PostgreSQL 연결 한도를 보고 정한다.
-- Pool idle-client error와 HTTP listen 실패는 요청 오류 처리와 별개다. 안전한 로깅·실패 정책을 정한다. 종료는 요청 수신 중단과 진행 중 작업 처리 후 Pool.end()로 마무리하고 실패/시간 제한도 보고한다. 현재 error listener와 shutdown 경로는 없으며 완성된 기능으로 가정하지 않는다.
+- Pool idle-client error와 HTTP listen 실패는 요청 오류 처리와 별개다. Pool `error`는 `client.ts`의 리스너가 로그로 남긴다. 리스너가 없으면 프로세스가 종료되므로 제거하지 않는다. 종료는 `main.ts`가 맡는다: `server.close`로 요청 수신을 멈추고, 진행 중 요청이 끝나면 `db.$client.end()`를 호출하며, 실패하거나 10초를 넘기면 종료 코드 1로 끝낸다. CLI 스크립트(`seed.ts`)는 `finally`에서 직접 Pool을 닫는다.
 - 직접 Pool client를 빌리면 finally에서 반환한다. Drizzle이 관리하는 트랜잭션 연결을 임의로 해제하지 않는다.
 
 ## 스키마와 타입
