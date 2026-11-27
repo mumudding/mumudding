@@ -25,7 +25,7 @@
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | client 또는 admin 내부      | 해당 앱 lint/build. 타입만 검사하려면 해당 앱 typecheck(app/node 모두 포함) 실행                                               |
 | server 내부                 | 서버 소스는 lint/typecheck, ESM import·실행 설정 변경에는 build도 수행                                                         |
-| UI 공개 API/구현            | UI lint/타입 검사, client/admin build                                                                                          |
+| UI 공개 API/구현            | UI lint/타입 검사/Storybook build, client/admin build. 상호작용 부품은 Storybook에서 키보드 동작 확인                          |
 | token                       | token lint, CSS 변경은 client/admin build와 생성 CSS 확인. 토큰 클래스 이름을 바꾸면 UI `cn` 목록도 수정                       |
 | ESLint react만              | client/admin/UI lint. base 또는 관련 의존성이 바뀌면 server도 포함                                                             |
 | TS react만                  | client/admin 앱 타입 검사와 UI 타입 검사. node면 server와 두 Vite config, base면 모든 소비자                                   |
@@ -41,7 +41,7 @@
 | client    | `pnpm --filter @mumudding/client lint` | `pnpm --filter @mumudding/client typecheck` | `pnpm --filter @mumudding/client build` |
 | admin     | `pnpm --filter @mumudding/admin lint`  | `pnpm --filter @mumudding/admin typecheck`  | `pnpm --filter @mumudding/admin build`  |
 | server    | `pnpm --filter @mumudding/server lint` | `pnpm --filter @mumudding/server typecheck` | `pnpm --filter @mumudding/server build` |
-| UI        | `pnpm --filter @mds/ui lint`           | `pnpm --filter @mds/ui typecheck`           | 자체 script 없음                        |
+| UI        | `pnpm --filter @mds/ui lint`           | `pnpm --filter @mds/ui typecheck`           | `pnpm --filter @mds/ui build-storybook` |
 
 client/admin의 typecheck는 아래 두 검사를 실행한다. 개별 설정만 확인하려면 해당 앱 디렉터리에서 직접 실행할 수 있다:
 
