@@ -12,12 +12,12 @@
 ## 현재 구현
 
 - Express 5, TypeScript 6, Drizzle ORM + `pg` Pool + PostgreSQL. `dev`는 `tsx watch src/main.ts`, `build`는 `tsc`, `start`는 `node dist/main.js`다.
-- `app.ts`가 앱 구성과 두 GET 라우트를 담당한다. `main.ts`는 환경 설정을 읽고 listen한다.
-- `src/config/env.ts`는 dotenv 로딩·DATABASE_URL 존재 검사·PORT 변환, `src/db/client.ts`는 Pool/Drizzle 생성, `src/db/schema.ts`는 테이블 정의를 담당한다.
-- `routes/common/`: 학식 조회 API(식당 정보, 주간 메뉴). `routes/admin/`: 관리자 주간 메뉴 교체 API. 라우트는 요청 검증·조회/도메인 작업 호출·응답만 하며 별도 controller 계층은 없다.
+- `app.ts`는 미들웨어와 라우터를 조립하고, 단순 조회인 `/api/health`·`/api/universities`는 직접 둔다. `main.ts`는 listen과 프로세스 수명주기를 맡는다. listen 실패 시 로그 후 종료 코드 1로 끝내고, SIGTERM/SIGINT에는 새 요청 수신을 멈춘 뒤(`server.close`) Pool을 닫는다(`db.$client.end()`). 10초 안에 끝나지 않으면 종료 코드 1로 강제 종료한다.
+- `src/config/env.ts`는 dotenv 로딩과 환경값 검증(DATABASE_URL 필수, PORT 정수 범위, CORS_ORIGINS, ADMIN_API_ENABLED), `src/db/client.ts`는 Pool/Drizzle 생성과 유휴 연결 오류 로깅, `src/db/schema.ts`는 테이블 정의를 담당한다.
+- `routes/common/`: 학식 조회 API(식당 정보, 주간 메뉴). `routes/client/`: 건의 제출 API. `routes/admin/`: 관리자 주간 메뉴 교체 API. 라우트는 요청 검증·조회/도메인 작업 호출·응답만 하며 별도 controller 계층은 없다.
 - `services/weekly-menus.ts`: 식당 하나·주 하나의 메뉴 교체 트랜잭션. DB 행을 반환하고 HTTP를 모른다.
 - `middleware/error-handler.ts`: 404와 공통 오류 응답. `lib/`: 입력 검증(`validate.ts`), 날짜 계산(`dates.ts`), 표기 정리(`menu-text.ts`), `HttpError`, 도메인 오류(`domain-error.ts`).
-- `db/queries/`: 도메인별 조회 — `restaurants.ts`(식당·코너·품목, `toCornerResponse`), `menus.ts`(주 범위 메뉴, `toMenuResponse`), `calendar.ts`(휴무일). repository, 테스트 러너, 런타임 검증 라이브러리는 없다.
+- `db/queries/`: 도메인별 조회 — `restaurants.ts`(식당·코너·품목, `toCornerResponse`), `menus.ts`(주 범위 메뉴, `toMenuResponse`), `calendar.ts`(휴무일), `feedbacks.ts`(건의 저장). repository, 테스트 러너, 런타임 검증 라이브러리는 없다.
 
 ## 책임과 확장 기준
 
