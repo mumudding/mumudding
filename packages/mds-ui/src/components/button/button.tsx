@@ -6,8 +6,8 @@ import { focusRing, pressScale } from "../../lib/styles";
 import { cn } from "../../lib/utils";
 
 export type ButtonVariant =
-  "primary" | "secondary" | "ghost" | "neutral" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+  "primary" | "secondary" | "ghost" | "neutral" | "danger" | "link";
+export type ButtonSize = "sm" | "md" | "touch" | "lg";
 
 export type ButtonProps = ComponentProps<"button"> & {
   variant?: ButtonVariant;
@@ -30,17 +30,20 @@ const variantClass: Record<ButtonVariant, string> = {
     "bg-action-neutral text-action-neutral hover:bg-action-neutral-hover active:bg-action-neutral-pressed disabled:bg-action-primary-disabled disabled:text-action-disabled",
   danger:
     "bg-action-danger text-action-danger hover:bg-action-danger-hover active:bg-action-danger-pressed disabled:bg-action-primary-disabled disabled:text-action-disabled",
+  link: "bg-transparent text-link hover:bg-action-ghost-hover active:bg-action-ghost-pressed disabled:text-action-disabled",
 };
 
 const sizeClass: Record<ButtonSize, string> = {
   sm: "h-32 rounded-md px-12 text-label-m after:-inset-y-8 [&_svg]:size-16",
   md: "h-40 rounded-lg px-16 text-label-m after:-inset-y-2 [&_svg]:size-20",
-  lg: "rounded-lg px-20 py-12 text-label-l [&_svg]:size-20",
+  touch: "h-control-md rounded-lg px-16 text-label-m [&_svg]:size-20",
+  lg: "h-control-lg rounded-lg px-20 text-label-l [&_svg]:size-20",
 };
 
 const gapClass: Record<ButtonSize, string> = {
   sm: "gap-4",
   md: "gap-8",
+  touch: "gap-8",
   lg: "gap-8",
 };
 

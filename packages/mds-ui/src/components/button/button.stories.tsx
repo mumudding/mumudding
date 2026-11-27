@@ -10,9 +10,9 @@ const meta = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["primary", "secondary", "ghost", "neutral", "danger"],
+      options: ["primary", "secondary", "ghost", "neutral", "danger", "link"],
     },
-    size: { control: "inline-radio", options: ["sm", "md", "lg"] },
+    size: { control: "inline-radio", options: ["sm", "md", "touch", "lg"] },
   },
 } satisfies Meta<typeof Button>;
 
@@ -25,8 +25,9 @@ const variants: ButtonVariant[] = [
   "ghost",
   "neutral",
   "danger",
+  "link",
 ];
-const sizes: ButtonSize[] = ["sm", "md", "lg"];
+const sizes: ButtonSize[] = ["sm", "md", "touch", "lg"];
 
 export const Playground: Story = {};
 
