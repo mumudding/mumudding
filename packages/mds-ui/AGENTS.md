@@ -20,7 +20,7 @@
 - 스타일은 Semantic 토큰 클래스만 쓴다. 스펙 치수가 spacing 토큰에 없으면 패딩·행간 조합 등 가장 가까운 토큰 값으로 맞춘다. 포커스 링·눌림 효과 같은 공통 클래스는 `src/lib/styles.ts`에 있다.
 - 허용되지 않는 변형 조합은 타입으로 막는다(예: Badge `tone="highlight"`는 `variant="solid"`만, solid에는 점 없음, IconButton은 `aria-label` 필수).
 - UI에서 쓴 Tailwind 클래스는 두 앱의 글로벌 CSS가 `@source "../../node_modules/@mds/ui/src"`로 스캔해 생성한다(Tailwind 공식 문서의 외부 라이브러리 등록 방식). `src` 폴더 위치를 바꾸면 두 앱의 이 경로도 고친다. 패키지 자체 CSS는 없다.
-- 클래스 조합에는 clsx + tailwind-merge 기반 cn이 있고, 토큰 클래스 이름(타이포·safe-bottom·duration·ease·z)을 등록해 두었다. 토큰 이름을 바꾸거나 추가하면 이 목록도 함께 고친다.
+- 클래스 조합에는 clsx + tailwind-merge 기반 cn이 있고, 토큰 클래스 이름(타이포·safe-bottom·컴포넌트 치수·duration·ease·z)을 등록해 두었다. 토큰 이름을 바꾸거나 추가하면 이 목록도 함께 고친다.
 - ESLint `no-restricted-imports`로 앱 코드(`@/…`, `@mumudding/client|admin`), 라우터, 데이터 패칭 import를 막는다.
 - Storybook은 이 패키지에만 있다. 스토리는 부품 옆 `*.stories.tsx`, 스토리 전용 아이콘은 `src/stories/`에 두며, `.storybook/preview.css`가 두 앱과 같은 순서로 토큰을 적용한다. `pnpm --filter @mds/ui storybook`(개발 서버), `pnpm --filter @mds/ui build-storybook`(정적 빌드 `storybook-static/`, Git 제외).
 
