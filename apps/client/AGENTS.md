@@ -7,8 +7,8 @@
 ## 현재 구현과 적용 기준
 
 - React 19.3.1, React Router DOM 7, TanStack Query 5, Tailwind 4, Vite 8을 사용한다. Vite에 React Compiler Babel preset이 연결돼 있다.
-- `src/main.tsx`는 폰트·글로벌 CSS를 불러오고 StrictMode → QueryClientProvider → BrowserRouter → App을 조립한다. Devtools는 본문 밖에서 개발 환경에만 표시한다. `src/apps/App.tsx`는 `.app-layout` 안에 본문용 main을 둔다. 현재 화면 콘텐츠와 라우트는 없으며, BrowserRouter 존재를 라우트 구현 완료로 해석하지 않는다.
-- `src/shared/apis/query-client.ts`에 안정적인 QueryClient 인스턴스가 있다. 실제 요청/query key/mutation/폼/공통 훅/에러 경계는 아직 없다. 새 기능이 생기면 관련 코드 가까이 배치하고 모든 레이어를 먼저 만들지 않는다.
+- `src/main.tsx`는 폰트·글로벌 CSS를 불러오고 StrictMode → QueryClientProvider → App을 조립한다. Devtools는 본문 밖에서 개발 환경에만 표시한다. `src/apps/App.tsx`는 `.app-layout` 안에서 `routers/router.tsx`의 `RouterProvider`를 렌더한다. 라우트는 `/home`(홈), `/feedback`(건의하기), `*`다.
+- `src/shared/apis/`에 `apiFetch`·`ApiError`(`instance.ts`), `ENDPOINT`·query key(`constants/`), 응답 런타임 검증(`parse.ts`), 식당 정보(`restaurants/`)·주간 메뉴(`menus/`) queryOptions, 건의 mutationOptions(`feedbacks/`), 두 조회를 화면 모델로 합치는 매퍼(`toRestaurants.ts`)가 있다. 개발 서버는 `/api`를 `http://localhost:3000`으로 프록시한다(`vite.config.ts`). 현재 시각은 `shared/utils/clock.ts`로 서울 기준 값을 만들고, 개발 환경에서는 `/home?now=<ISO 시각>`으로 주입할 수 있다.
 - 서버 상태 정책은 현재 위치인 `src/shared/apis/`에서 관리한다. `src/apis/`로 바꾸기 위해 이동하지 않는다. 세부 배치와 조건부 Query 선택은 API 문서를 따른다.
 - 클래스 결합은 `@mds/ui`의 cn을 쓴다. 같은 클래스 결합 함수를 새로 구현하지 않는다.
 - 화면 코드는 계층으로 나눈다. 의존 방향은 `pages → shared(components·utils·types) → @mds/ui → @mds/token`이며, `eslint.config.js`의 `no-restricted-imports`가 역방향 import와 페이지 간 import를 막는다.

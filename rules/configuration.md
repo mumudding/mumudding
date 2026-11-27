@@ -7,6 +7,7 @@ TypeScript·ESLint 설정 변경 때 [공통 작업 절차](workflow.md)와 [의
 ## 공통 설정의 상속
 
 - client/admin 앱 소스와 UI는 TS react → base, server 및 두 Vite config는 TS node → base다. ESLint는 client/admin/UI가 react → base, server가 node → base를 쓴다. token은 ESLint base를 쓴다.
+- client와 UI의 `eslint.config.js`는 react preset 위에 계층 의존 방향을 지키는 `no-restricted-imports` 규칙을 더한다(client: shared/utils·shared/types, shared/components, 페이지별, UI: 앱·라우터·데이터 계층). UI는 Storybook 정적 빌드 결과(`storybook-static/`)를 lint 대상에서 뺀다.
 - TypeScript extends, project references, pnpm 의존 그래프는 서로 다른 역할이다. client/admin references는 앱 안의 app/node 설정만 연결하며 UI 빌드를 예약하지 않는다. 공통 JSON preset을 쓴다고 composite project가 되는 것은 아니다.
 - 같은 effective 값을 다시 선언한 경우 중복 제거를 검토하고, 다른 값이면 환경상 필요한 override인지 근거를 남긴다. 경로 옵션(include/paths/outDir 등)은 선언 파일 기준 해석을 확인한다. 문자열이 같다는 이유만으로 include를 지우지 않는다.
 - 공통 preset 변경은 하위 실제 설정(`tsc --showConfig`, `eslint --print-config`)과 소비자를 확인한다. 규칙 완화나 skip/any로 오류를 숨기지 않는다. 현재 react.js의 동일 규칙 재선언은 개선 후보이지 규범이 아니다.
