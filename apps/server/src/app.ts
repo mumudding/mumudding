@@ -6,6 +6,8 @@ import { db } from "./db/client.js";
 import { universities } from "./db/schema.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { adminRouter } from "./routes/admin/index.js";
+import { menusRouter } from "./routes/common/menus.js";
+import { restaurantsRouter } from "./routes/common/restaurants.js";
 
 export const app = express();
 
@@ -20,6 +22,8 @@ app.get("/api/universities", async (_req, res) => {
   res.json(await db.select().from(universities));
 });
 
+app.use("/api/restaurants", restaurantsRouter);
+app.use("/api/menus", menusRouter);
 if (env.ADMIN_API_ENABLED) {
   app.use("/api/admin", adminRouter);
 }
