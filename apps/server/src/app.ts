@@ -6,6 +6,7 @@ import { db } from "./db/client.js";
 import { universities } from "./db/schema.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { adminRouter } from "./routes/admin/index.js";
+import { feedbacksRouter } from "./routes/client/feedbacks.js";
 import { menusRouter } from "./routes/common/menus.js";
 import { restaurantsRouter } from "./routes/common/restaurants.js";
 
@@ -24,6 +25,7 @@ app.get("/api/universities", async (_req, res) => {
 
 app.use("/api/restaurants", restaurantsRouter);
 app.use("/api/menus", menusRouter);
+app.use("/api/feedbacks", feedbacksRouter);
 if (env.ADMIN_API_ENABLED) {
   app.use("/api/admin", adminRouter);
 }
