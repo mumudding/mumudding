@@ -16,13 +16,13 @@
 
 - 각 파일은 자기 영역의 Tailwind 기본값을 먼저 비우고(`--*: initial`) 바로 아래에 정의한다. 기본값 제거를 진입점 한 곳에 모으면 먼저 불러온 파일의 토큰까지 지워진다.
 - 타이포그래피 클래스는 Tailwind `text-{token}`이다(`md:` 등 변형 가능). 숫자는 기본 `tabular-nums`, 말줄임은 `truncate`·`line-clamp-2`를 쓴다.
-- 태블릿(`md`, 600px 이상)에서는 display(28/38 → 32/42)와 title.L(24/32 → 26/36)만 값이 바뀐다. `prefers-reduced-motion: reduce`에서는 duration.normal·slow가 0ms가 된다.
+- 태블릿(`md`, 768px 이상)에서는 display(28/38 → 32/42)와 title.L(24/32 → 26/36)만 값이 바뀐다. `prefers-reduced-motion: reduce`에서는 duration.normal·slow가 0ms가 된다.
 - `safe-bottom`은 `max(16px, env(safe-area-inset-bottom))`이며, 두 앱 index.html의 `viewport-fit=cover`가 있어야 env() 값이 잡힌다.
-- 브레이크포인트는 `md`(600px)만 있다. 기본 sm/lg/xl/2xl은 비웠고 데스크톱(1025px 이상)은 디자인 시스템에 예약만 되어 있다.
+- 브레이크포인트는 `md`(768px)만 있다. 기본 sm/lg/xl/2xl은 비웠고 데스크톱(1025px 이상)은 디자인 시스템에 예약만 되어 있다.
 - Primitive(gray/navy/sky/success/danger)는 `@theme` 밖 `:root` CSS 변수로만 둔다. 유틸리티 클래스는 Semantic 토큰만 만든다(`bg-navy-800` 같은 클래스는 없다).
 - 색은 유틸리티 전용 네임스페이스(`--background-color-*`, `--text-color-*`, `--border-color-*`, `--outline-color-*`, `--accent-color-*`)에 둔다. 그래서 bg 토큰은 `bg-*`로만, text 토큰은 `text-*`로만 쓸 수 있다.
 - 디자인 시스템 부품의 상태 색(action._의 hover·pressed·disabled, ghost, status._.emphasis·border, text.disabled)과 모션(duration.fast, easing.exit)도 H2 범위에 포함된다. 값은 v0.2 그대로이며, 부품이 쓰지 않는 상태 토큰은 두지 않는다.
-- Tailwind 기본 색·spacing·radius·shadow·font-size·font-weight·leading·tracking·ease 스케일은 비웠다. spacing은 숫자가 곧 px이다(`p-4` = 4px, `p-16` = 16px). Tailwind 문서·예제의 `p-4`(16px)와 의미가 다르므로 옮겨 올 때 숫자를 px 기준으로 바꾼다. 쓸 수 있는 숫자는 0·2·4·8·12·16·20·24·32·40과 `safe-bottom`이며, 0은 여백 초기화·위치 지정(`p-0`, `inset-0`)용이다.
+- Tailwind 기본 색·spacing·radius·shadow·font-size·font-weight·leading·tracking·ease 스케일은 비웠다. spacing은 숫자가 곧 px이다(`p-4` = 4px, `p-16` = 16px). Tailwind 문서·예제의 `p-4`(16px)와 의미가 다르므로 옮겨 올 때 숫자를 px 기준으로 바꾼다. 쓸 수 있는 숫자는 0·2·4·8·12·16·20·24·32·40과 `safe-bottom`이며, 0은 여백 초기화·위치 지정(`p-0`, `inset-0`)용이다. 핸드오프 컴포넌트 치수는 이름 있는 spacing 토큰(`control-sm/md/lg` 36/44/48, `row`·`row-lg` 52/56, `label` 56, `sticky-offset` 64, `icon-sm`·`icon-xl` 14/64, `card-w` 240, `card-h` 176)으로 두고 높이·폭·scroll-margin에만 쓴다.
 - client와 admin 모두 `@import "tailwindcss";` → `@import "@mds/token/theme.css";` → `@import "@mds/token/base.css";` 순서로 가져오고, 공통 UI 클래스는 `@source "../../node_modules/@mds/ui/src";`로 스캔한다. base.css는 theme.css의 변수를 쓰며, 입력란 크기는 변수가 없으면 16px으로 대체한다. 이 대체값은 최소 크기를 강제하지 않는다.
 
 ## 토큰 정의와 사용
@@ -35,7 +35,7 @@
 
 두 앱 모두 Semantic 클래스만 생성된다.
 
-UI의 `cn`(tailwind-merge)에는 토큰 클래스 이름(타이포 12개, `safe-bottom`, `duration-*`, `ease-*`, `z-*`)이 등록돼 있다(`packages/mds-ui/src/lib/utils.ts`). 이 토큰 이름을 바꾸거나 추가하면 그 목록도 함께 고친다.
+UI의 `cn`(tailwind-merge)에는 토큰 클래스 이름(타이포 12개, `safe-bottom`·컴포넌트 치수, `duration-*`, `ease-*`, `z-*`)이 등록돼 있다(`packages/mds-ui/src/lib/utils.ts`). 이 토큰 이름을 바꾸거나 추가하면 그 목록도 함께 고친다.
 
 ## Tailwind와 스타일 책임
 

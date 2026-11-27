@@ -208,7 +208,7 @@ const UnderlineList = ({
       style={{ maskImage, WebkitMaskImage: maskImage }}
       className={cn(
         "relative flex overflow-x-auto border-b border-subtle [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        fill ? "" : "scroll-px-16 gap-4 px-16",
+        fill ? "" : "scroll-px-16 px-8",
         className,
       )}
       {...props}
@@ -311,13 +311,13 @@ const Trigger = ({
   const variantClass =
     variant === "segmented"
       ? cn(
-          "relative z-10 flex flex-col items-center justify-center rounded-md px-8 py-8 text-label-m text-secondary aria-selected:text-brand",
+          "relative z-10 flex min-h-control-sm flex-col items-center justify-center rounded-md px-8 py-8 text-label-m text-secondary aria-selected:text-brand",
           focusRing,
         )
       : cn(
-          "relative shrink-0 py-12 text-label-l text-tertiary hover:text-secondary aria-selected:text-primary",
-          "after:absolute after:inset-x-12 after:bottom-0 after:border-t-2 after:border-selected after:opacity-0 after:transition-opacity after:duration-normal aria-selected:after:opacity-100 motion-reduce:after:transition-none",
-          fill ? "flex-1 px-4" : "px-12",
+          "relative h-control-lg shrink-0 text-label-l text-tertiary hover:text-secondary aria-selected:text-primary",
+          "after:absolute after:inset-x-12 after:bottom-0 after:rounded-full after:border-t-2 after:border-selected after:opacity-0 after:transition-opacity after:duration-normal aria-selected:after:opacity-100 motion-reduce:after:transition-none",
+          fill ? "flex-1 px-4" : "px-16",
           focusRingInset,
         );
 

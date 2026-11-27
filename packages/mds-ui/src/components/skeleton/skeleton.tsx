@@ -13,7 +13,7 @@ const Skeleton = ({ shape = "bar", className, ...props }: SkeletonProps) => {
     <span
       aria-hidden="true"
       className={cn(
-        "block animate-pulse bg-muted motion-reduce:animate-none",
+        "block animate-shimmer bg-muted motion-reduce:animate-none",
         shape === "circle" ? "rounded-full" : "rounded-sm",
         className,
       )}

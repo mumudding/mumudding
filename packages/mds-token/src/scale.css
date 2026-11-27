@@ -26,6 +26,17 @@
    * 홈 인디케이터가 있으면 그 높이(iPhone 34px), 없으면 16px. env()가 값을 가지려면 앱 viewport에 viewport-fit=cover가 필요하다.
    */
   --spacing-safe-bottom: max(var(--spacing-16), env(safe-area-inset-bottom));
+  --spacing-control-sm: 36px;
+  --spacing-control-md: 44px;
+  --spacing-control-lg: 48px;
+  --spacing-row: 52px;
+  --spacing-row-lg: 56px;
+  --spacing-label: 56px;
+  --spacing-sticky-offset: 64px;
+  --spacing-icon-sm: 14px;
+  --spacing-icon-xl: 64px;
+  --spacing-card-w: 240px;
+  --spacing-card-h: 176px;
 
   /* ---------- Radius ---------- */
   --radius-*: initial;
@@ -56,6 +67,16 @@
   --ease-enter: cubic-bezier(0, 0, 0, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --animate-shimmer: shimmer 1.2s ease-in-out infinite;
+  @keyframes shimmer {
+    0%,
+    100% {
+      background-color: var(--background-color-muted);
+    }
+    50% {
+      background-color: var(--background-color-subtle);
+    }
+  }
 
   /* ---------- Layer ---------- */
   --z-index-sticky: 100;
@@ -64,12 +85,12 @@
 
   /*
    * ---------- Breakpoint ----------
-   * md = 태블릿(600px 이상). 기본 sm/lg/xl/2xl은 600px과 순서가 맞지 않아 비웠다.
+   * md = 태블릿(768px 이상). 기본 sm/lg/xl/2xl은 768px과 순서가 맞지 않아 비웠다.
    * 데스크톱(1025px 이상)은 디자인 시스템에 예약만 되어 있다. 범위가 정해지면 여기에 추가한다.
    */
   --breakpoint-*: initial;
 
-  --breakpoint-md: 600px;
+  --breakpoint-md: 768px;
 }
 
 /* 모션 감소: 이동·전환 시간을 0으로. 토큰 이름은 그대로 두고 값만 바꾼다. fast(120ms)는 색·투명도 전환용이라 유지한다. */

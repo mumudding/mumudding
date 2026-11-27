@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import { Slot } from "../../lib/slot";
 import { focusRing, pressScale } from "../../lib/styles";
 import { cn } from "../../lib/utils";
 
@@ -15,6 +16,7 @@ export type IconButtonProps = Omit<
   variant?: IconButtonVariant;
   size?: IconButtonSize;
   pressed?: boolean;
+  asChild?: boolean;
 };
 
 const variantClass: Record<IconButtonVariant, string> = {
@@ -36,24 +38,31 @@ const IconButton = ({
   variant = "default",
   size = "md",
   pressed,
+  asChild = false,
   className,
   children,
   ...props
 }: IconButtonProps) => {
+  const classes = cn(
+    "relative inline-grid shrink-0 cursor-pointer place-items-center rounded-full after:absolute",
+    "disabled:cursor-not-allowed disabled:text-action-disabled disabled:active:scale-100",
+    pressScale,
+    focusRing,
+    variantClass[variant],
+    sizeClass[size],
+    className,
+  );
+
+  if (asChild) {
+    return (
+      <Slot className={classes} {...props}>
+        {children}
+      </Slot>
+    );
+  }
+
   return (
-    <button
-      aria-pressed={pressed}
-      className={cn(
-        "relative inline-grid shrink-0 cursor-pointer place-items-center rounded-full after:absolute",
-        "disabled:cursor-not-allowed disabled:text-action-disabled disabled:active:scale-100",
-        pressScale,
-        focusRing,
-        variantClass[variant],
-        sizeClass[size],
-        className,
-      )}
-      {...props}
-    >
+    <button aria-pressed={pressed} className={classes} {...props}>
       {children}
     </button>
   );

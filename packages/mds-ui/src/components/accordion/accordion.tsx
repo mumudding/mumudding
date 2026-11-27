@@ -196,7 +196,7 @@ const Trigger = ({
           onClick?.(event);
         }}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-8 px-16 py-16 text-left text-heading text-primary",
+          "flex min-h-row-lg w-full cursor-pointer items-center gap-8 px-16 py-8 text-left text-heading text-primary",
           focusRingInset,
           className,
         )}
