@@ -7,6 +7,7 @@
 - `client.ts`는 `pg.Pool(max: 10)` 하나와 Drizzle 객체를 모듈 단위로 생성한다.
 - `schema.ts`의 테이블은 universities, restaurants, corners, corner_items, daily_menus, holidays, feedbacks다. enum은 `meal_type`, `menu_type`(daily/fixed)이다.
 - 무결성은 DB 제약으로 보호한다. 식당 code와 (대학, 이름)은 unique, daily_menus의 (코너, 날짜)도 unique다. corners에는 운영 시간 check, 피드백에는 선택지 1개 이상 check가 있다. FK는 restrict이거나, 코너 삭제 시 품목·메뉴가 cascade로 삭제된다.
+- `queries/`는 도메인별 조회 모듈이다: `restaurants.ts`(식당·코너·품목, `toCornerResponse`), `menus.ts`(주 범위 메뉴, `toMenuResponse`), `calendar.ts`(휴무일). 조회는 필요한 범위로 batch 조회해 N+1을 피한다.
 - `seed.ts`(`db:seed`)는 대학·식당·코너·고정 품목을 하나의 트랜잭션으로 upsert하며, 여러 번 실행해도 결과가 같다. 날짜별 메뉴는 넣지 않는다. 실행 후 `finally`에서 직접 Pool을 닫는다.
 - 마이그레이션은 `drizzle/0000_*`, `0001_*`과 snapshot/journal이 있다. 실제 DB 적용 여부는 파일만으로 알 수 없다.
 

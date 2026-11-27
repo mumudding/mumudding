@@ -8,6 +8,8 @@
 
 - `GET /api/health`는 `{ "status": "ok" }`를 반환하며 DB readiness 검사는 아니다. 앱 import 시 DATABASE_URL은 필요하다.
 - `GET /api/universities`는 Drizzle로 읽은 행 배열을 그대로 반환한다. 페이지네이션·정렬 계약은 없다.
+- `GET /api/restaurants`(`routes/common/restaurants.ts`): 식당 정보 배열(id 순) `[{ code, name, location, source{url,label}|null, corners[{ id, name, cardName, mealType, menuType, toggleKey, hours{start,end,fridayEnd}|null("HH:MM"), location, priceText, note, items[{ name, caption, price }] }] }]`. 드물게 바뀌는 데이터다.
+- `GET /api/menus?weekStart=`(`routes/common/menus.ts`): 전 식당의 한 주(월~일) 메뉴와 휴무일 `{ weekStart, weekEnd, holidays[], menus[{ cornerId, date, tag, main, caption, sides }] }`. `weekStart`는 월요일이어야 하며(아니면 400), 생략하면 서울 기준 이번 주 월요일이다. 화면용 그룹핑(끼니/코너 토글)과 운영 상태 계산은 client가 한다.
 - `PUT /api/admin/restaurants/:code/weeks/:weekStart/menus`(`routes/admin/menus.ts`): body `{ corners: [{ cornerId, menus: [{ date, tag?, main, caption?, sides[] }] }] }`. 한 트랜잭션에서 그 식당의 **모든 daily 코너**의 그 주(월~일) 메뉴를 지우고 body의 메뉴로 채운다(body에 없는 코너는 빈 주가 됨). 저장 전에 `lib/menu-text.ts`로 표기를 정리하고(태그 `*` 제거, `*` → `·`) 정리된 값으로 길이를 다시 확인한다. 응답 `{ restaurantCode, weekStart, weekEnd, menus[{ cornerId, date, tag, main, caption, sides }] }`. 없는 식당 404, 다른 식당·고정 코너 id와 길이 초과는 400.
 - 관리자 API는 `ADMIN_API_ENABLED=true`일 때만 연결되며 인증이 없다. 로컬에서만 설정하고, 관리자 앱 배포 전에 인증을 붙인다.
 - 미들웨어는 CORS → JSON → 라우트 → `notFoundHandler` → `errorHandler` 순서다(`app.ts`).
