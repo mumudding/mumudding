@@ -1,9 +1,0 @@
----
-description: 머먹띵 서버 작업의 AGENTS.md 탐색 경로
-globs: apps/server/**
-alwaysApply: false
----
-
-[루트 목차](../../AGENTS.md)에서 [서버 기준](../../apps/server/AGENTS.md)을 따라 HTTP·DB 상세 규칙을 읽는다.
-DB 연결·쿼리·스키마·마이그레이션 작업이면 코드 위치에 관계없이 서버 기준이 안내하는 DB 문서도 읽는다.
-규칙 원본과 작업별 목차를 이 파일에 복제하지 않는다.
