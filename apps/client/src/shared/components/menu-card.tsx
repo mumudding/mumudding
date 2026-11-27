@@ -15,7 +15,7 @@ export interface MenuCardToday {
 export interface MenuCardProps {
   dateLabel: string;
   menu: MenuOfDay | null;
-  isSample?: boolean;
+  isHoliday?: boolean;
   today?: MenuCardToday;
   ref?: Ref<HTMLElement>;
 }
@@ -23,12 +23,12 @@ export interface MenuCardProps {
 const MenuCard = ({
   dateLabel,
   menu,
-  isSample = false,
+  isHoliday: isHolidayProp = false,
   today,
   ref,
 }: MenuCardProps) => {
   const isToday = today !== undefined;
-  const isHoliday = today?.isHoliday ?? false;
+  const isHoliday = isHolidayProp || (today?.isHoliday ?? false);
   const showMenu = !!menu && !isHoliday;
   const todayBadge = getStatusBadge(today?.status ?? null, { today: true });
 
@@ -38,7 +38,7 @@ const MenuCard = ({
       as="article"
       aria-label={isToday ? `${dateLabel}, 오늘` : dateLabel}
       className={cn(
-        "flex scroll-mt-40 flex-col gap-8 border border-transparent",
+        "flex scroll-mt-sticky-offset flex-col gap-8 border border-transparent",
         isToday &&
           "border-highlight bg-highlight transition duration-slow ease-enter motion-reduce:transition-none",
         today?.shouldAnimate &&
@@ -59,18 +59,13 @@ const MenuCard = ({
             오늘
           </Badge>
         )}
-        {isToday && isHoliday && <Badge tone="danger">휴무</Badge>}
+        {isHoliday && <Badge tone="danger">휴무</Badge>}
         {isToday && !isHoliday && todayBadge && (
           <Badge tone={todayBadge.tone} dot={todayBadge.dot}>
             {todayBadge.label}
           </Badge>
         )}
         {showMenu && menu.tag && <Badge tone="info">{menu.tag}</Badge>}
-        {showMenu && isSample && (
-          <Badge variant="outline" tone="neutral">
-            예시 데이터
-          </Badge>
-        )}
       </div>
 
       {showMenu && (

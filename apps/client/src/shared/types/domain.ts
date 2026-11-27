@@ -19,7 +19,37 @@ export interface MenuOfDay {
 export interface FixedMenuItem {
   name: string;
   caption?: string;
-  price: string;
+  price?: string;
+}
+
+export interface Corner {
+  id: string;
+  name: string;
+  cardName?: string;
+  shortName?: string;
+  listName?: string;
+  toggleKey?: string;
+  meal: MealType;
+  daily: boolean;
+  hours: OperatingHours | null;
+  location?: string;
+  price?: string;
+  priceRange?: string;
+  items?: FixedMenuItem[];
+  note?: string;
+  week?: (MenuOfDay | null)[];
+}
+
+export interface Restaurant {
+  id: string;
+  name: string;
+  meals: MealType[];
+  cornerToggle?: boolean;
+  location?: string;
+  sourceUrl?: string;
+  weekStart: string;
+  holidays: string[];
+  corners: Corner[];
 }
 
 export type OperatingStatus =
@@ -29,3 +59,17 @@ export type OperatingStatus =
   | { kind: "holiday" }
   | { kind: "weekend" }
   | null;
+
+export type CarouselEntry =
+  | {
+      type: "corner";
+      restaurantId: string;
+      corner: Corner;
+      menu: MenuOfDay;
+      status: OperatingStatus;
+    }
+  | {
+      type: "bundle";
+      rows: { restaurantId: string; corner: Corner; status: OperatingStatus }[];
+    }
+  | { type: "empty" };
