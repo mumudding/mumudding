@@ -226,11 +226,14 @@ const SegmentedList = ({
 }: TabsListProps) => {
   const { value, select } = useTabsContext("List");
   const listRef = useRef<HTMLDivElement>(null);
+  const measuredValueRef = useRef(value);
+  const listSizeRef = useRef({ width: 0, height: 0 });
   const [thumb, setThumb] = useState<{
     left: number;
     top: number;
     width: number;
     height: number;
+    animate: boolean;
   } | null>(null);
 
   useLayoutEffect(() => {
@@ -238,7 +241,14 @@ const SegmentedList = ({
     if (!list) {
       return;
     }
-    const measure = () => {
+    const measure = (animate: boolean) => {
+      if (list.clientWidth === 0) {
+        return;
+      }
+      listSizeRef.current = {
+        width: list.clientWidth,
+        height: list.clientHeight,
+      };
       const tab = getTabs(list).find((el) => el.dataset.value === value);
       setThumb(
         tab
@@ -247,12 +257,21 @@ const SegmentedList = ({
               top: tab.offsetTop,
               width: tab.offsetWidth,
               height: tab.offsetHeight,
+              animate,
             }
           : null,
       );
     };
-    measure();
-    const observer = new ResizeObserver(measure);
+    const valueChanged = measuredValueRef.current !== value;
+    measuredValueRef.current = value;
+    measure(valueChanged);
+    const observer = new ResizeObserver(() => {
+      const { width, height } = listSizeRef.current;
+      if (list.clientWidth === width && list.clientHeight === height) {
+        return;
+      }
+      measure(false);
+    });
     observer.observe(list);
     return () => observer.disconnect();
   }, [value]);
@@ -272,7 +291,11 @@ const SegmentedList = ({
       {thumb && (
         <span
           aria-hidden="true"
-          className="absolute top-0 left-0 rounded-md bg-elevated shadow-elevation-1 transition-[transform,width,height] duration-normal ease-standard motion-reduce:transition-none"
+          className={cn(
+            "absolute top-0 left-0 rounded-md bg-elevated shadow-elevation-1",
+            thumb.animate &&
+              "transition-[transform,width,height] duration-normal ease-standard motion-reduce:transition-none",
+          )}
           style={{
             width: thumb.width,
             height: thumb.height,
