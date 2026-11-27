@@ -123,3 +123,37 @@ export const SegmentedDisabled: Story = {
     );
   },
 };
+
+export const SegmentedInPanels: Story = {
+  name: "Segmented · 탭 패널 안",
+  render: () => {
+    const places = ["학관", "명진당", "교직원"];
+    const meals = ["조식", "중식", "석식"];
+    return (
+      <div className="w-full max-w-sm">
+        <Tabs.Root defaultValue={places[0]} fill>
+          <Tabs.List aria-label="식당">
+            {places.map((place) => (
+              <Tabs.Trigger key={place} value={place}>
+                {place}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+          {places.map((place) => (
+            <Tabs.Content key={place} value={place} className="p-16">
+              <Tabs.Root variant="segmented" defaultValue={meals[1]}>
+                <Tabs.List aria-label={`${place} 끼니`}>
+                  {meals.map((meal) => (
+                    <Tabs.Trigger key={meal} value={meal}>
+                      {meal}
+                    </Tabs.Trigger>
+                  ))}
+                </Tabs.List>
+              </Tabs.Root>
+            </Tabs.Content>
+          ))}
+        </Tabs.Root>
+      </div>
+    );
+  },
+};
